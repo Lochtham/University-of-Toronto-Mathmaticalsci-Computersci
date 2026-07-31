@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCD, the Euclidean Algorithm &amp; Bézout's Identity — A Beginner's Guide</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<style>
+  :root{
+    --purple:#5b3fd4;
+    --purple-light:#efe9fd;
+    --purple-border:#b8a4f0;
+    --gray-bg:#eef0f3;
+    --gray-border:#c9ccd3;
+    --ink:#1c1e26;
+    --ink-soft:#4a4e5a;
+    --bg:#f7f7fb;
+    --card:#ffffff;
+    --green:#1a8f4c;
+    --green-light:#e6f7ee;
+    --amber:#a86400;
+    --amber-light:#fff3e0;
+    --radius:14px;
+    --maxw:880px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Georgia","Iowan Old Style",serif, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.65;
+  }
+  .layout{
+    display:flex;
+    min-height:100vh;
+  }
+  /* ---------- Sidebar ---------- */
+  nav.side{
+    width:270px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,#241b47,#3b2c7a);
+    color:#e9e4ff;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    padding:22px 0 30px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  nav.side .brand{
+    padding:0 22px 18px;
+    font-weight:700;
+    font-size:1.05rem;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+    margin-bottom:10px;
+  }
+  nav.side .brand span{display:block;font-weight:400;font-size:0.78rem;opacity:.75;margin-top:4px;}
+  nav.side a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#cfc6f7;
+    text-decoration:none;
+    padding:9px 22px;
+    font-size:0.88rem;
+    border-left:3px solid transparent;
+    transition:all .15s ease;
+  }
+  nav.side a:hover{background:rgba(255,255,255,0.08);color:#fff;}
+  nav.side a.active{
+    background:rgba(255,255,255,0.12);
+    border-left:3px solid #ffd166;
+    color:#fff;
+    font-weight:600;
+  }
+  nav.side .check{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4);
+    flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:10px;
+  }
+  nav.side a.done .check{
+    background:#ffd166;border-color:#ffd166;color:#241b47;
+  }
+  #menuToggle{
+    display:none;
+  }
+  /* ---------- Main content ---------- */
+  main{
+    flex:1;
+    min-width:0;
+    padding:0 0 100px;
+  }
+  header.hero{
+    background:linear-gradient(120deg,#5b3fd4,#8462f0 60%, #a98cf7);
+    color:white;
+    padding:56px 8vw 46px;
+  }
+  header.hero h1{
+    margin:0 0 12px;
+    font-size:2.1rem;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    max-width:760px;
+  }
+  header.hero p{
+    max-width:680px;
+    font-size:1.05rem;
+    opacity:.94;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header.hero .pills{
+    margin-top:22px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header.hero .pills span{
+    background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.35);
+    padding:5px 13px;
+    border-radius:999px;
+    font-size:0.82rem;
+  }
+  .content-wrap{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:0 6vw;
+  }
+  section.step{
+    padding:46px 0;
+    border-bottom:1px solid #e3e4ec;
+    scroll-margin-top:20px;
+  }
+  section.step:last-of-type{border-bottom:none;}
+  .step-kicker{
+    display:inline-block;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:0.75rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--purple);
+    font-weight:700;
+    background:var(--purple-light);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:12px;
+  }
+  h2.step-title{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:1.65rem;
+    margin:0 0 18px;
+    color:var(--ink);
+  }
+  h3{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:1.18rem;
+    margin:28px 0 10px;
+  }
+  p{margin:0 0 16px;font-size:1.03rem;}
+  ul,ol{margin:0 0 16px;padding-left:1.3em;}
+  li{margin-bottom:6px;}
+  strong{color:var(--ink);}
+  code, .math-src{
+    font-family:"SFMono-Regular",Consolas,Menlo,monospace;
+    background:#f0f1f6;
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:0.92em;
+  }
+
+  /* boxes matching the textbook's visual language */
+  .box{
+    border-radius:10px;
+    padding:18px 20px;
+    margin:18px 0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  .box .box-label{
+    font-weight:700;
+    font-size:0.95rem;
+    margin-bottom:8px;
+    display:inline-block;
+  }
+  .box.example{
+    background:var(--purple-light);
+    border:1.5px solid var(--purple-border);
+  }
+  .box.example .box-label{color:var(--purple);background:#fff;padding:2px 10px;border-radius:6px;border:1px solid var(--purple-border);}
+  .box.theorem{background:var(--gray-bg);border:1px solid var(--gray-border);}
+  .box.theorem .box-label{
+    display:block;background:#dfe1e8;margin:-18px -20px 14px;padding:10px 20px;border-radius:10px 10px 0 0;
+    font-size:1rem;
+  }
+  .box.exercise{background:#fff;border:1.5px solid var(--gray-border);}
+  .box.exercise .box-label{color:var(--ink);}
+  .box.key{background:var(--green-light);border:1.5px solid #9adfba;}
+  .box.key .box-label{color:var(--green);}
+  .box.note{background:var(--amber-light);border:1.5px solid #ffd28a;}
+  .box.note .box-label{color:var(--amber);}
+  .box p:last-child{margin-bottom:0;}
+
+  .eq-line{
+    font-size:1.08rem;
+    padding:6px 0;
+  }
+  .eq-block{
+    background:#fbfbff;
+    border:1px solid #e6e6f2;
+    border-radius:8px;
+    padding:14px 18px;
+    margin:14px 0;
+    overflow-x:auto;
+  }
+
+  details.why{
+    margin:6px 0 14px;
+    border:1px dashed var(--purple-border);
+    border-radius:8px;
+    background:#fff;
+    padding:2px 14px;
+  }
+  details.why summary{
+    cursor:pointer;
+    font-weight:600;
+    color:var(--purple);
+    padding:8px 0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:0.92rem;
+    list-style:none;
+  }
+  details.why summary::-webkit-details-marker{display:none;}
+  details.why summary::before{
+    content:"▸ ";
+    display:inline-block;
+    transition:transform .15s;
+  }
+  details.why[open] summary::before{ content:"▾ "; }
+  details.why .why-body{padding:0 0 12px;}
+
+  .term{
+    background:none;border:none;font:inherit;color:var(--purple);
+    border-bottom:2px dotted var(--purple-border);
+    cursor:pointer;padding:0;font-weight:600;
+  }
+  .term:hover{background:var(--purple-light);}
+
+  /* calculators */
+  .calc{
+    background:var(--card);
+    border:1.5px solid var(--gray-border);
+    border-radius:var(--radius);
+    padding:22px;
+    margin:20px 0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  .calc h4{margin:0 0 14px;font-size:1.05rem;}
+  .calc-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;}
+  .calc-field label{display:block;font-size:0.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:5px;}
+  .calc-field input{
+    width:130px;padding:9px 11px;border-radius:8px;border:1.5px solid var(--gray-border);font-size:1rem;
+    font-family:"SFMono-Regular",Consolas,monospace;
+  }
+  .calc button{
+    background:var(--purple);color:#fff;border:none;padding:10px 20px;border-radius:8px;
+    font-weight:700;cursor:pointer;font-size:0.92rem;
+  }
+  .calc button:hover{background:#4a30bf;}
+  .calc button.secondary{background:#fff;color:var(--purple);border:1.5px solid var(--purple-border);}
+  .calc-output{margin-top:6px;}
+  table.steps{border-collapse:collapse;width:100%;margin:10px 0;font-size:0.92rem;}
+  table.steps th, table.steps td{border:1px solid var(--gray-border);padding:8px 10px;text-align:center;}
+  table.steps th{background:var(--gray-bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:0.78rem;text-transform:uppercase;}
+  .result-banner{
+    margin-top:14px;padding:12px 16px;border-radius:8px;background:var(--green-light);
+    border:1.5px solid #9adfba;font-weight:700;color:var(--green);
+  }
+  .error-banner{
+    margin-top:14px;padding:12px 16px;border-radius:8px;background:#fde7e7;
+    border:1.5px solid #f0a8a8;font-weight:600;color:#a11d1d;
+  }
+
+  .practice-check input{width:100px;}
+  .practice-result{margin-top:12px;font-weight:600;}
+  .practice-result.ok{color:var(--green);}
+  .practice-result.bad{color:#a11d1d;}
+
+  .glossary-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:640px){.glossary-grid{grid-template-columns:1fr 1fr;}}
+  .glossary-item{
+    background:#fff;border:1px solid var(--gray-border);border-radius:10px;padding:14px 16px;
+  }
+  .glossary-item dt{font-weight:700;color:var(--purple);margin-bottom:4px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  .glossary-item dd{margin:0;font-size:0.95rem;color:var(--ink-soft);}
+
+  footer.progress-bar-fixed{
+    position:sticky;bottom:0;left:0;right:0;height:5px;background:#e4e4ee;z-index:30;
+  }
+  footer.progress-bar-fixed .fill{height:100%;background:linear-gradient(90deg,var(--purple),#a98cf7);width:0%;transition:width .3s;}
+
+  /* glossary drawer */
+  #drawer{
+    position:fixed;right:16px;bottom:16px;max-width:340px;
+    background:#241b47;color:#f1eeff;border-radius:14px;
+    box-shadow:0 14px 40px rgba(0,0,0,0.3);
+    padding:18px 20px;
+    transform:translateY(140%);
+    opacity:0;
+    transition:all .25s ease;
+    z-index:50;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  #drawer.open{transform:translateY(0);opacity:1;}
+  #drawer .d-term{font-weight:700;color:#ffd166;margin-bottom:6px;font-size:1rem;}
+  #drawer .d-body{font-size:0.92rem;line-height:1.55;}
+  #drawer .d-close{
+    position:absolute;top:8px;right:10px;background:none;border:none;color:#cfc6f7;
+    font-size:1rem;cursor:pointer;
+  }
+
+  .mark-done{
+    margin-top:26px;display:flex;align-items:center;gap:10px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:0.9rem;color:var(--ink-soft);
+  }
+  .mark-done input{width:18px;height:18px;}
+
+  .nav-buttons{display:flex;justify-content:space-between;margin-top:30px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  .nav-buttons a{
+    color:var(--purple);text-decoration:none;font-weight:700;font-size:0.9rem;
+    border:1.5px solid var(--purple-border);padding:9px 16px;border-radius:8px;
+  }
+  .nav-buttons a:hover{background:var(--purple-light);}
+
+  /* mobile */
+  #menuToggle{
+    display:none;position:fixed;top:14px;left:14px;z-index:60;
+    background:var(--purple);color:#fff;border:none;border-radius:8px;
+    width:42px;height:42px;font-size:1.3rem;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,0.25);
+  }
+  @media(max-width:880px){
+    #menuToggle{display:flex;}
+    nav.side{
+      position:fixed;left:0;top:0;bottom:0;z-index:55;
+      transform:translateX(-105%);
+      transition:transform .25s ease;
+      width:78vw;max-width:300px;
+    }
+    nav.side.open{transform:translateX(0);}
+    header.hero{padding-top:80px;}
+  }
+</style>
+</head>
+<body>
+
+<button id="menuToggle" aria-label="Toggle navigation">☰</button>
+
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="brand">GCD &amp; Euclid<span>A from-scratch, line-by-line guide</span></div>
+    <a href="#start" data-id="start"><span class="check"></span>Start Here</a>
+    <a href="#divisors" data-id="divisors"><span class="check"></span>1. What is a Divisor?</a>
+    <a href="#division-algorithm" data-id="division-algorithm"><span class="check"></span>2. The Division Algorithm</a>
+    <a href="#example11" data-id="example11"><span class="check"></span>3. Worked Example: gcd(616,427)</a>
+    <a href="#keyfact" data-id="keyfact"><span class="check"></span>4. The Key Fact</a>
+    <a href="#theorem13" data-id="theorem13"><span class="check"></span>5. The Euclidean Algorithm</a>
+    <a href="#calculator1" data-id="calculator1"><span class="check"></span>6. Try the GCD Calculator</a>
+    <a href="#bezout" data-id="bezout"><span class="check"></span>7. Bézout's Identity</a>
+    <a href="#bezout-proof" data-id="bezout-proof"><span class="check"></span>8. Understanding the Proof</a>
+    <a href="#corollaries" data-id="corollaries"><span class="check"></span>9. Two Useful Corollaries</a>
+    <a href="#example19" data-id="example19"><span class="check"></span>10. Working Backwards</a>
+    <a href="#calculator2" data-id="calculator2"><span class="check"></span>11. Extended GCD Calculator</a>
+    <a href="#practice" data-id="practice"><span class="check"></span>12. Practice Problem</a>
+    <a href="#glossary" data-id="glossary"><span class="check"></span>13. Cheat Sheet &amp; Glossary</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>The Euclidean Algorithm &amp; Bézout's Identity — taught from zero</h1>
+      <p>This guide assumes <strong>no background in mathematical proofs</strong>. We'll build up every idea in small
+      steps, explain every symbol the first time it shows up, and walk through the textbook's examples
+      <strong>line by line</strong> — including calculators so you can try it yourself with your own numbers.</p>
+      <div class="pills">
+        <span>🧮 Interactive calculators</span>
+        <span>📖 Line-by-line proofs</span>
+        <span>💡 Click any underlined term for a plain-English definition</span>
+      </div>
+    </header>
+
+    <div class="content-wrap">
+
+      <!-- ============ START ============ -->
+      <section class="step" id="start">
+        <span class="step-kicker">Before we begin</span>
+        <h2 class="step-title">How to use this guide</h2>
+        <p>Everything here builds on the thing right before it — don't skip ahead. Here's what to expect:</p>
+        <ul>
+          <li>Whenever a math symbol appears for the first time, it will be explained immediately, in plain words.</li>
+          <li>Underlined purple words like <button class="term" data-term="integer">this</button> are clickable — click them any time you forget what a word means. A little box will pop up in the corner.</li>
+          <li>Boxes labelled <em>"Why?"</em> can be clicked open to see the reasoning behind a specific step — expand them if a line ever feels like it came out of nowhere.</li>
+          <li>The purple boxes are <strong>worked examples</strong>, the gray boxes are <strong>theorems</strong> (proven facts), and the white boxes are <strong>exercises</strong> for you to try.</li>
+          <li>You can tick "mark as understood" at the bottom of each section to track your progress in the sidebar.</li>
+        </ul>
+        <div class="box note">
+          <span class="box-label">A note on goals</span>
+          <p>The big picture: we want a fast, reliable way to compute the <button class="term" data-term="gcd">greatest common divisor</button>
+          of two numbers (the <strong>Euclidean Algorithm</strong>), and then a way to write that gcd as a combination
+          \(am+bn\) of the two original numbers (<strong>Bézout's Identity</strong>). By the end,
+          you'll understand exactly <em>why</em> both of these work — not just how to run them.</p>
+        </div>
+      </section>
+
+      <!-- ============ DIVISORS ============ -->
+      <section class="step" id="divisors">
+        <span class="step-kicker">Concept 1</span>
+        <h2 class="step-title">What is a divisor, and what is a gcd?</h2>
+        <p>Let's start from the very beginning, with ordinary whole numbers.</p>
+        <p>We say an <button class="term" data-term="integer">integer</button> \(b\) <strong>divides</strong> an integer \(a\)
+        if \(a\) splits evenly into groups of size \(b\), with nothing left over. For example, \(3\) divides \(12\),
+        because \(12 = 3 \times 4\) exactly. We write this as \(3 \mid 12\) (read "3 divides 12"). The symbol
+        <code>|</code> here does <em>not</em> mean division like <code>÷</code> — it's a yes/no statement: "does this divide that evenly?"</p>
+        <p>A <strong>common divisor</strong> of two numbers \(a\) and \(b\) is a number that divides both of them.
+        For example, take \(a = 12\) and \(b = 18\):</p>
+        <div class="eq-block">
+          Divisors of 12: 1, 2, 3, 4, 6, 12<br>
+          Divisors of 18: 1, 2, 3, 6, 9, 18<br>
+          Common divisors of 12 and 18: 1, 2, 3, 6
+        </div>
+        <p>The <strong>greatest common divisor</strong>, written \(\gcd(a,b)\), is simply the largest number in that
+        shared list. So \(\gcd(12, 18) = 6\).</p>
+        <details class="why">
+          <summary>Why does this even matter?</summary>
+          <div class="why-body">
+            <p>Finding common divisors comes up constantly — simplifying fractions (e.g. \(\frac{12}{18} = \frac{2}{3}\) by
+            dividing both by their gcd, 6), cryptography, scheduling problems, and — as you'll see later — solving
+            equations where only whole-number answers are allowed. Listing every divisor works fine for small numbers
+            like 12 and 18, but it becomes hopeless for numbers like 616 and 427. That's the whole motivation for the
+            Euclidean Algorithm: a shortcut that never requires listing divisors at all.</p>
+          </div>
+        </details>
+        <div class="mark-done"><input type="checkbox" data-mark="divisors"> Mark this section as understood</div>
+        <div class="nav-buttons"><span></span><a href="#division-algorithm">Next: The Division Algorithm →</a></div>
+      </section>
+
+      <!-- ============ DIVISION ALGORITHM ============ -->
+      <section class="step" id="division-algorithm">
+        <span class="step-kicker">Concept 2</span>
+        <h2 class="step-title">The Division Algorithm: quotients and remainders</h2>
+        <p>You already know this idea from grade school long division, just with new vocabulary. When you divide one
+        whole number by another, you get a <button class="term" data-term="quotient">quotient</button> and a
+        <button class="term" data-term="remainder">remainder</button>. For example, dividing 13 by 4:</p>
+        <div class="eq-block">
+          \(13 = 4 \times 3 + 1\)
+        </div>
+        <p>Here, 3 is how many times 4 fits into 13 (the quotient), and 1 is what's left over (the remainder). The
+        remainder is always smaller than the number you're dividing by, and never negative.</p>
+        <p>In general symbols, this fact is always true for whole numbers \(a\) and \(b\) (with \(b\) not zero):</p>
+        <div class="box theorem">
+          <span class="box-label">The Division Algorithm</span>
+          <p>For any integers \(a, b\) with \(b \ne 0\), there exist unique integers \(q\) (the quotient) and \(r\)
+          (the remainder) such that</p>
+          <div class="eq-block">\(a = qb + r, \qquad 0 \le r < |b|\)</div>
+          <p>In words: <em>you can always divide \(a\) by \(b\) and get a remainder that is non-negative and strictly
+          smaller than \(b\).</em></p>
+        </div>
+        <details class="why">
+          <summary>Why is this called an "algorithm" and not just "division"?</summary>
+          <div class="why-body">
+            <p>It's called an algorithm because it's a guaranteed, repeatable procedure: given any \(a\) and \(b\),
+            you can always find \(q\) and \(r\) by, e.g., repeatedly subtracting \(b\) from \(a\) until what's left is
+            smaller than \(b\) — that's a mechanical, step-by-step recipe, which is exactly what "algorithm" means.
+            It's also a theorem worth naming because later proofs (like Bézout's Identity, coming up) rely on the fact
+            that this q and r are <em>guaranteed to exist</em> — that guarantee is doing real work.</p>
+          </div>
+        </details>
+        <p>This is the single tool the entire Euclidean Algorithm is built from. Every line you'll see in the
+        examples below is just one application of \(a = qb + r\).</p>
+        <div class="mark-done"><input type="checkbox" data-mark="division-algorithm"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#divisors">← Back</a><a href="#example11">Next: Worked Example →</a></div>
+      </section>
+
+      <!-- ============ EXAMPLE 11 ============ -->
+      <section class="step" id="example11">
+        <span class="step-kicker">Worked example</span>
+        <h2 class="step-title">Example 11: Find gcd(616, 427), line by line</h2>
+        <p>Instead of listing every divisor of 616 and 427 (which would take a while), we repeatedly apply the
+        Division Algorithm, using the previous remainder as the new divisor. Let's go through it one line at a time —
+        click "Why this line?" under each one if a step feels unclear.</p>
+
+        <div class="box example">
+          <span class="box-label">Example 11</span>
+          <p>Find \(\gcd(616, 427)\).</p>
+        </div>
+
+        <h3>Line 1</h3>
+        <div class="eq-block">\(616 = 427 \times 1 + 189\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>We divide the bigger number (616) by the smaller number (427). \(427\) fits into \(616\) exactly once
+            (since \(427 \times 2 = 854\) is too big), and \(616 - 427 = 189\) is what's left over. So \(q=1\), \(r=189\).
+            This is just the Division Algorithm from the last section: \(a=616,\ b=427\).</p>
+          </div>
+        </details>
+
+        <h3>Line 2</h3>
+        <div class="eq-block">\(427 = 189 \times 2 + 49\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Now we "shift down": the old divisor (427) becomes the new number to divide, and the old remainder
+            (189) becomes the new divisor. \(189 \times 2 = 378\), and \(427 - 378 = 49\). This shifting-down pattern
+            is the entire trick behind the Euclidean Algorithm — we'll formalize exactly why it's allowed in the next
+            section.</p>
+          </div>
+        </details>
+
+        <h3>Line 3</h3>
+        <div class="eq-block">\(189 = 49 \times 3 + 42\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Same pattern again: divide the previous divisor (189) by the previous remainder (49).
+            \(49 \times 3 = 147\), and \(189-147=42\).</p>
+          </div>
+        </details>
+
+        <h3>Line 4</h3>
+        <div class="eq-block">\(49 = 42 \times 1 + 7\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>\(42\) fits into \(49\) once, leaving \(49 - 42 = 7\).</p>
+          </div>
+        </details>
+
+        <h3>Line 5 — the stopping line</h3>
+        <div class="eq-block">\(42 = 7 \times 6 + 0\)</div>
+        <details class="why">
+          <summary>Why do we stop here?</summary>
+          <div class="why-body">
+            <p>We stop exactly when the remainder hits <strong>0</strong>. Here \(7 \times 6 = 42\) exactly, so nothing
+            is left over. This tells us 7 divides 42 evenly — and, as we'll prove in the next section, that
+            <strong>last non-zero remainder is always the answer.</strong></p>
+          </div>
+        </details>
+
+        <div class="box key">
+          <span class="box-label">Answer</span>
+          <p>\(\gcd(616, 427) = 7\) — the last non-zero remainder we produced.</p>
+        </div>
+
+        <p>Notice what just happened: we never had to list a single divisor of 616 or 427. We just kept applying
+        "divide and take the remainder" until we hit zero. That's the entire Euclidean Algorithm — Example 11 is a
+        preview of the general theorem coming up in section 5.</p>
+
+        <div class="box note">
+          <span class="box-label">Practice (Exercise 12, adapted)</span>
+          <p>The textbook's Exercise 12 asks you to double-check a similar answer using the ideas below. You don't
+          need any previous exercise to follow along here — instead, scroll down to section 6 and use the
+          <strong>interactive calculator</strong> to try your own pairs of numbers and watch every line get generated
+          automatically. A good pair to try by hand first: \(\gcd(252, 105)\).</p>
+          <details class="why">
+            <summary>Reveal the answer to gcd(252, 105)</summary>
+            <div class="why-body">
+              <div class="eq-block">
+                252 = 105 × 2 + 42<br>
+                105 = 42 × 2 + 21<br>
+                42 = 21 × 2 + 0
+              </div>
+              <p>So \(\gcd(252,105) = 21\).</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="mark-done"><input type="checkbox" data-mark="example11"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#division-algorithm">← Back</a><a href="#keyfact">Next: The Key Fact →</a></div>
+      </section>
+
+      <!-- ============ KEY FACT ============ -->
+      <section class="step" id="keyfact">
+        <span class="step-kicker">Concept 3 — the missing piece</span>
+        <h2 class="step-title">The key fact that makes the whole algorithm legal</h2>
+        <p>Before we can trust Example 11's answer, we need to justify the "shifting down" trick we used in every
+        line: why is it okay to replace \(\gcd(a,b)\) with \(\gcd(b,r)\)? This is the fact your textbook calls
+        <em>Proposition 10</em>, and it's the engine behind everything else in this guide, so let's prove it
+        completely from scratch.</p>
+        <div class="box key">
+          <span class="box-label">Key Fact</span>
+          <p>If \(a = qb + r\), then \(\gcd(a,b) = \gcd(b,r)\).</p>
+        </div>
+        <p>To prove this, we'll use one tiny building-block rule about divisibility:</p>
+        <div class="box note">
+          <span class="box-label">Building-block rule</span>
+          <p>If a number \(d\) divides both \(x\) and \(y\), then \(d\) also divides \(x - y\) and \(x + y\).</p>
+          <details class="why">
+            <summary>Why is that true?</summary>
+            <div class="why-body">
+              <p>If \(d\) divides \(x\), that means \(x = d \cdot k\) for some whole number \(k\). Likewise
+              \(y = d \cdot m\) for some whole number \(m\). Then \(x - y = dk - dm = d(k-m)\), which is clearly a
+              multiple of \(d\). Same idea for \(x+y = d(k+m)\). Concretely: 6 divides both 24 and 18, and indeed 6
+              divides \(24-18=6\) and \(24+18=42\).</p>
+            </div>
+          </details>
+        </div>
+        <p>Now for the proof of the Key Fact. The strategy — very common in proofs — is to show that
+        <strong>any number dividing both \(a\) and \(b\) also divides both \(b\) and \(r\), and vice versa.</strong>
+        If two pairs of numbers share <em>exactly</em> the same common divisors, they must share the same
+        <em>greatest</em> common divisor too.</p>
+        <h3>Direction 1: a common divisor of \(a\) and \(b\) is also a common divisor of \(b\) and \(r\)</h3>
+        <p>Suppose \(d\) divides both \(a\) and \(b\). We know \(r = a - qb\). Since \(d \mid a\) and \(d \mid b\), then
+        also \(d \mid qb\) (a multiple of something \(d\) divides is still divisible by \(d\)), and so by our
+        building-block rule, \(d\) divides \(a - qb = r\). So \(d\) divides both \(b\) and \(r\). ✓</p>
+        <h3>Direction 2: a common divisor of \(b\) and \(r\) is also a common divisor of \(a\) and \(b\)</h3>
+        <p>Now suppose \(d\) divides both \(b\) and \(r\). Since \(a = qb + r\), and \(d\) divides both \(qb\) and
+        \(r\), the building-block rule tells us \(d\) divides their sum, \(qb + r = a\). So \(d\) divides both \(a\)
+        and \(b\). ✓</p>
+        <div class="box key">
+          <span class="box-label">Conclusion</span>
+          <p>The set of common divisors of \((a,b)\) is <em>exactly</em> the same as the set of common divisors of
+          \((b,r)\). Since they're the same list of numbers, their largest member is the same number. Therefore
+          \(\gcd(a,b) = \gcd(b,r)\). \(\blacksquare\)</p>
+        </div>
+        <details class="why">
+          <summary>What does the little "∎" (or "□") symbol mean?</summary>
+          <div class="why-body">
+            <p>It's just a traditional marker that means "end of proof" — like a period at the end of a very long
+            sentence. You'll see it (or an empty square) at the end of every proof in this guide and in the
+            textbook.</p>
+          </div>
+        </details>
+        <p>This Key Fact is exactly why every "shifting down" line in Example 11 was legitimate:
+        \(\gcd(616,427)=\gcd(427,189)=\gcd(189,49)=\gcd(49,42)=\gcd(42,7)\). And the very last step,
+        \(\gcd(42,7)\), is easy directly: since 7 divides 42 evenly, 7 is the biggest number dividing both, so
+        \(\gcd(42,7) = 7\).</p>
+        <div class="mark-done"><input type="checkbox" data-mark="keyfact"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#example11">← Back</a><a href="#theorem13">Next: The general theorem →</a></div>
+      </section>
+
+      <!-- ============ THEOREM 13 ============ -->
+      <section class="step" id="theorem13">
+        <span class="step-kicker">Theorem 13</span>
+        <h2 class="step-title">The Euclidean Algorithm, stated in general</h2>
+        <p>Now we can write down, once and for all, the general recipe that Example 11 was demonstrating. Don't be
+        intimidated by the subscripts (the little numbers like \(r_1, r_2, r_3\)) — they just mean "first remainder",
+        "second remainder", "third remainder", and so on. It's the exact same pattern repeated indefinitely.</p>
+        <div class="box theorem">
+          <span class="box-label">Theorem 13: The Euclidean Algorithm</span>
+          <p>Let \(a, b \in \mathbb{Z}\) with \(b \ne 0\) and assume that \(b\) does not divide \(a\). Consider the
+          following algorithm:</p>
+          <div class="eq-block">
+            \(a = q_1 b + r_1,\)  &nbsp;&nbsp; where \(0 < r_1 < |b|\)<br>
+            \(b = q_2 r_1 + r_2,\) &nbsp;&nbsp; where \(0 < r_2 < r_1\)<br>
+            \(r_1 = q_3 r_2 + r_3,\) &nbsp;&nbsp; where \(0 < r_3 < r_2\)<br>
+            \(\vdots\)<br>
+            \(r_{n-2} = q_n r_{n-1} + r_n,\) &nbsp;&nbsp; where \(0 < r_n < r_{n-1}\)<br>
+            \(r_{n-1} = q_{n+1} r_n + 0.\)
+          </div>
+          <p>This algorithm must terminate in finitely many steps, and moreover \(\gcd(a,b) = r_n\).</p>
+        </div>
+        <details class="why">
+          <summary>What does \(\mathbb{Z}\) and "\(\in\)" mean?</summary>
+          <div class="why-body">
+            <p>\(\mathbb{Z}\) is the standard symbol for the set of all integers: \(\{\ldots,-2,-1,0,1,2,\ldots\}\).
+            The symbol \(\in\) just means "is a member of" / "belongs to". So "\(a,b \in \mathbb{Z}\)" simply means
+            "\(a\) and \(b\) are whole numbers (possibly negative)".</p>
+          </div>
+        </details>
+        <p>In plain English, the theorem says: <strong>keep applying the Division Algorithm, using the last divisor
+        and last remainder as your new pair, and the remainders will keep shrinking until one of them becomes zero.
+        Whatever nonzero remainder appeared right before that zero is the gcd.</strong> That's exactly the recipe we
+        followed by hand in Example 11.</p>
+
+        <h3>Proving it always finishes (terminates)</h3>
+        <p>Look at the remainders being produced: \(r_1, r_2, r_3, \ldots\). By the Division Algorithm's rule, each one
+        is strictly smaller than the one before it, and none of them are ever negative:</p>
+        <div class="eq-block">\(a \ge b > r_1 > r_2 > r_3 > \cdots \ge 0\)</div>
+        <p>This is a strictly decreasing list of non-negative whole numbers. Think about why that <em>can't go on
+        forever</em>: if you start at, say, 427 and every next number must be a whole number strictly smaller than
+        the last one, you're forced to hit 0 within at most 427 steps (there simply aren't infinitely many whole
+        numbers between 427 and 0). So the process must stop — that is, some remainder must eventually equal zero.
+        That's what "the algorithm terminates" means.</p>
+
+        <h3>Proving the answer is actually the gcd</h3>
+        <p>This is where the Key Fact from the last section pays off. We apply it over and over, once per line of the
+        algorithm:</p>
+        <div class="eq-block">
+          \(\gcd(a,b) = \gcd(b, r_1)\) &nbsp; (Key Fact applied to line 1)<br>
+          \(= \gcd(r_1, r_2)\) &nbsp; (Key Fact applied to line 2)<br>
+          \(= \gcd(r_2, r_3) = \cdots\)<br>
+          \(= \gcd(r_{n-1}, r_n)\) &nbsp; (Key Fact applied to the second-to-last line)<br>
+          \(= \gcd(r_n, 0) = r_n.\)
+        </div>
+        <details class="why">
+          <summary>Why is gcd(r_n, 0) = r_n?</summary>
+          <div class="why-body">
+            <p>Every whole number divides 0 (since \(0 = k \times 0\) for any \(k\)). So the common divisors of
+            \(r_n\) and \(0\) are simply <em>all</em> the divisors of \(r_n\) — and the greatest of those is
+            \(r_n\) itself. So \(\gcd(r_n, 0) = r_n\) always, for any positive \(r_n\).</p>
+          </div>
+        </details>
+        <p>Since every equal sign in that chain is justified by the Key Fact, the whole chain collapses to
+        \(\gcd(a,b) = r_n\) — exactly the last nonzero remainder, exactly as the theorem claims. \(\blacksquare\)</p>
+        <div class="mark-done"><input type="checkbox" data-mark="theorem13"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#keyfact">← Back</a><a href="#calculator1">Next: Try it yourself →</a></div>
+      </section>
+
+      <!-- ============ CALCULATOR 1 ============ -->
+      <section class="step" id="calculator1">
+        <span class="step-kicker">Interactive</span>
+        <h2 class="step-title">Try the Euclidean Algorithm calculator</h2>
+        <p>Type in any two positive whole numbers and watch every line of the algorithm get generated, exactly like
+        Example 11 above.</p>
+        <div class="calc">
+          <h4>gcd calculator</h4>
+          <div class="calc-row">
+            <div class="calc-field"><label for="gcdA">a</label><input type="number" id="gcdA" value="616" min="1"></div>
+            <div class="calc-field"><label for="gcdB">b</label><input type="number" id="gcdB" value="427" min="1"></div>
+            <button onclick="runGcdCalc()">Compute gcd</button>
+          </div>
+          <div class="calc-output" id="gcdOutput"></div>
+        </div>
+        <div class="mark-done"><input type="checkbox" data-mark="calculator1"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#theorem13">← Back</a><a href="#bezout">Next: Bézout's Identity →</a></div>
+      </section>
+
+      <!-- ============ BEZOUT ============ -->
+      <section class="step" id="bezout">
+        <span class="step-kicker">Theorem 14</span>
+        <h2 class="step-title">Bézout's Identity: writing the gcd as a combination</h2>
+        <p>Here's a surprising and very useful fact. Not only can we <em>find</em> \(\gcd(a,b)\) — we can also always
+        write it as \(a\) times some whole number, plus \(b\) times some whole number. This "some whole number times
+        \(a\), plus some whole number times \(b\)" expression is called a
+        <button class="term" data-term="linear-combination">linear combination</button> of \(a\) and \(b\).</p>
+        <div class="box theorem">
+          <span class="box-label">Theorem 14: Bézout's Identity</span>
+          <p>If \(a, b \in \mathbb{Z}\), there exist \(m, n \in \mathbb{Z}\) such that \(am + bn = \gcd(a,b)\).</p>
+        </div>
+        <p>For example, we already found \(\gcd(616, 427) = 7\). Bézout's Identity guarantees we can find whole
+        numbers \(m\) and \(n\) — possibly negative! — so that \(616m + 427n = 7\) exactly. (We'll actually find them
+        in Example 19 below: \(m=-9, n=13\).)</p>
+        <details class="why">
+          <summary>Why should m or n ever need to be negative?</summary>
+          <div class="why-body">
+            <p>Because \(a\) and \(b\) themselves might be far apart or share no small factors in an obvious way —
+            forcing us to "overshoot" with one term and pull back with the other, similar to how you might solve
+            \(2x + 3y = 1\) with \(x=2, y=-1\). Negative coefficients are completely allowed since \(m,n\) are just
+            required to be integers, not positive integers.</p>
+          </div>
+        </details>
+        <div class="mark-done"><input type="checkbox" data-mark="bezout"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#calculator1">← Back</a><a href="#bezout-proof">Next: Understand the proof →</a></div>
+      </section>
+
+      <!-- ============ BEZOUT PROOF ============ -->
+      <section class="step" id="bezout-proof">
+        <span class="step-kicker">Proof, unpacked</span>
+        <h2 class="step-title">Understanding the proof of Bézout's Identity, line by line</h2>
+        <p>This proof is the most conceptually advanced part of this guide, so we'll go slower here and explain every
+        new idea (set-builder notation, the Well-Ordering Principle, and a style of argument called
+        <button class="term" data-term="contradiction">proof by contradiction</button>) before using it.</p>
+
+        <h3>Step 1 — Handling a trivial case</h3>
+        <div class="eq-block">If one of \(a\) or \(b\) is zero, the result follows quickly (why?).</div>
+        <details class="why">
+          <summary>Why this line? (filling in the "why?")</summary>
+          <div class="why-body">
+            <p>If, say, \(b = 0\), then \(\gcd(a,0) = a\) (we showed this fact already, above). And
+            \(a \cdot 1 + 0 \cdot 0 = a\), so \(m=1, n=0\) works immediately. The interesting case — and the one the
+            rest of the proof focuses on — is when <em>neither</em> \(a\) nor \(b\) is zero.</p>
+          </div>
+        </details>
+
+        <h3>Step 2 — Building a set of all possible combinations</h3>
+        <div class="eq-block">Define \(S = \{ax + by : x, y \in \mathbb{Z}\}\).</div>
+        <details class="why">
+          <summary>What does this curly-brace notation mean?</summary>
+          <div class="why-body">
+            <p>This is called <strong>set-builder notation</strong>. Read it as: "\(S\) is the set of all numbers you
+            can get by computing \(ax+by\), where \(x\) and \(y\) are allowed to be any integers." So \(S\) contains
+            things like \(a \cdot 1 + b \cdot 0 = a\), \(a \cdot 0 + b \cdot 1 = b\), \(a \cdot 2 + b \cdot(-3)\), and
+            infinitely many more — every possible linear combination of \(a\) and \(b\).</p>
+          </div>
+        </details>
+        <div class="eq-block">This set is non-empty since \(a \in S\), and moreover it consists of at least one
+        positive integer, since both \(a\) and \(-a\) are in \(S\) and one of them is positive.</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>\(a\) itself is in \(S\) (take \(x=1, y=0\)), so \(S\) definitely has at least one number in it — that's
+            what "non-empty" means. Also, \(-a\) is in \(S\) too (take \(x=-1,y=0\)). Since we already said \(a \ne 0\),
+            one of \(a\) or \(-a\) must be a positive number. So \(S\) contains at least one positive number
+            somewhere in it.</p>
+          </div>
+        </details>
+
+        <h3>Step 3 — The Well-Ordering Principle</h3>
+        <div class="eq-block">Thus let \(\hat S = \{z \in S : z > 0\}\). Since \(\hat S\) is a non-empty set of natural
+        numbers, by the <button class="term" data-term="well-ordering">Well-Ordering Principle</button> it has a
+        least element, which we'll call \(d\). Let \(m,n \in \mathbb{Z}\) be such that \(d = am+bn\).</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>\(\hat S\) (read "S-hat") is just the positive numbers sitting inside \(S\) — we know from Step 2 that
+            there's at least one. The Well-Ordering Principle (explained via the clickable term above) guarantees
+            this collection has a smallest member. We give that smallest positive value a name, \(d\), purely so we
+            can refer to it. Because \(d\) is a member of \(S\), and every member of \(S\) has the form \(ax+by\) by
+            definition, \(d\) itself must equal \(am+bn\) for some particular choice of integers \(m\) and \(n\).
+            This \(d\) is our <em>candidate</em> for the gcd — the rest of the proof shows it really is one.</p>
+          </div>
+        </details>
+
+        <h3>Step 4 — Showing d divides a (the clever part)</h3>
+        <div class="eq-block">We just need to show that \(d = \gcd(a,b)\). Applying the Division Algorithm to \(a\)
+        and \(d\) we can find \(q, r\) such that \(a = dq+r\) with \(0 \le r < d\).</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>We're simply invoking the Division Algorithm again (Concept 2) — this time dividing \(a\) by \(d\)
+            instead of by \(b\). It always works, giving some quotient \(q\) and remainder \(r\) with
+            \(0 \le r < d\).</p>
+          </div>
+        </details>
+        <div class="eq-block">
+          \(r = a - dq = a - (am+bn)q = a(1-mq) - b(nq) \in S\)
+        </div>
+        <details class="why">
+          <summary>Why this line? (the algebra)</summary>
+          <div class="why-body">
+            <p>We just rearranged \(a=dq+r\) to solve for \(r\), then substituted \(d = am+bn\) from Step 3, then
+            expanded and grouped terms by \(a\) and \(b\). The end result, \(a(1-mq) - b(nq)\), is exactly of the
+            form "(integer)\(\times a\) + (integer)\(\times b\)" — so by the very definition of \(S\) in Step 2,
+            \(r\) must be a member of \(S\).</p>
+          </div>
+        </details>
+        <div class="eq-block">Since \(d\) is the smallest element of \(\hat S\) but \(r\) is a smaller non-negative
+        number in \(S\), it must be the case that \(r=0\), so \(d \mid a\).</div>
+        <details class="why">
+          <summary>Why this line? (this is the "proof by contradiction" moment)</summary>
+          <div class="why-body">
+            <p>Remember, \(0 \le r < d\). Suppose, for the sake of argument, that \(r\) were <em>positive</em>
+            (i.e. \(r > 0\)). Then \(r\) would be a positive member of \(S\) — meaning \(r \in \hat S\) — and it would
+            be <em>smaller</em> than \(d\). But we specifically chose \(d\) to be the <strong>smallest</strong>
+            positive number in \(S\)! That's a contradiction (an impossible situation), because we just found
+            something smaller. The only way out is if our assumption was wrong — so \(r\) can't be positive. Since we
+            already know \(r \ge 0\), the only possibility left is \(r = 0\). And if \(a = dq + 0 = dq\), that means
+            \(d\) divides \(a\) exactly, i.e. \(d \mid a\).</p>
+            <p>This "assume the opposite, find a contradiction, conclude the opposite must be false" pattern is
+            exactly what <button class="term" data-term="contradiction">proof by contradiction</button> means — you'll
+            see it used constantly in mathematics.</p>
+          </div>
+        </details>
+        <div class="eq-block">Since there was nothing special about the choice of \(a\) in this proof, precisely the
+        same argument shows that \(d \mid b\), and so \(d\) is a common divisor of both \(a\) and \(b\).</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Everything we did in Step 4 — dividing by \(d\), substituting, showing the remainder must be zero —
+            never actually used any special property of \(a\) other than that it's one of our two original numbers.
+            So if we repeat the identical argument with \(b\) in place of \(a\), we'd show \(d \mid b\) too, without
+            having to write it all out again. This is a common time-saving move in proofs: "by the same argument".</p>
+          </div>
+        </details>
+
+        <h3>Step 5 — Showing d is the <em>greatest</em> common divisor</h3>
+        <div class="eq-block">To show that it is the greatest common divisor, let \(c\) be any divisor of both \(a\)
+        and \(b\). Fix \(r,t \in \mathbb{Z}\) such that \(a=cr\) and \(b=ct\), from which it follows that</div>
+        <div class="eq-block">\(d = am+bn = (cr)m+(ct)n = c(rm+tn)\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>We've shown \(d\) is <em>a</em> common divisor of \(a\) and \(b\) — now we must show nothing bigger
+            could also be a common divisor. So we take an arbitrary common divisor \(c\) (it could be any one at
+            all), and since \(c\) divides \(a\) and \(b\), that means \(a = cr\) and \(b=ct\) for some integers
+            \(r,t\) (this is literally what "divides" means). Substituting these into \(d=am+bn\) and factoring out
+            \(c\) shows that \(d\) is a multiple of \(c\).</p>
+          </div>
+        </details>
+        <div class="eq-block">showing that \(c \mid d\), which in turn implies that \(|c| \le d\). Thus \(d\) is the
+        greatest common divisor of \(a\) and \(b\).</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>We just showed \(d = c \times (\text{some integer})\), which is exactly the definition of \(c \mid d\)
+            ("c divides d"). And if one positive number divides another, it can't be bigger than it — so
+            \(|c| \le d\). Since \(c\) was <em>any</em> common divisor at all, we've just shown that every common
+            divisor of \(a\) and \(b\) is at most \(d\). Combined with Step 4 (that \(d\) itself is a common divisor),
+            this means \(d\) is a common divisor that's at least as big as every other common divisor — which is
+            exactly the definition of the greatest common divisor. So \(d = \gcd(a,b) = am+bn\), completing the
+            proof. \(\blacksquare\)</p>
+          </div>
+        </details>
+
+        <div class="box key">
+          <span class="box-label">Big picture recap</span>
+          <p>We built the set of every possible combination \(ax+by\), used the Well-Ordering Principle to grab the
+          smallest positive one and called it \(d\), then proved (by contradiction) that \(d\) evenly divides both
+          \(a\) and \(b\), and finally proved that any other common divisor must be smaller than or equal to \(d\).
+          Put together, that means \(d\) is exactly \(\gcd(a,b)\) — and by construction, it's expressible as
+          \(am+bn\). That's Bézout's Identity.</p>
+        </div>
+
+        <div class="mark-done"><input type="checkbox" data-mark="bezout-proof"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#bezout">← Back</a><a href="#corollaries">Next: Corollaries →</a></div>
+      </section>
+
+      <!-- ============ COROLLARIES ============ -->
+      <section class="step" id="corollaries">
+        <span class="step-kicker">Corollaries 15 &amp; 16</span>
+        <h2 class="step-title">Two useful facts that fall right out of the proof</h2>
+        <p>A <button class="term" data-term="corollary">corollary</button> is a bonus fact that follows almost for
+        free from a theorem you already proved, without much extra work. Here are two, straight from the Bézout
+        proof above.</p>
+
+        <div class="box theorem">
+          <span class="box-label">Corollary 15</span>
+          <p>If \(a,b \in \mathbb{Z}\) and \(c\) is a common divisor of \(a\) and \(b\), then \(c \mid \gcd(a,b)\).</p>
+        </div>
+        <p><strong>Why this is true:</strong> This is literally Step 5 of the Bézout proof above, word for word — we
+        showed any common divisor \(c\) of \(a,b\) satisfies \(d = c(rm+tn)\), i.e. \(c \mid d\), and \(d\) is just
+        another name for \(\gcd(a,b)\). Nothing new to prove — we already did the work.</p>
+
+        <div class="box theorem">
+          <span class="box-label">Corollary 16</span>
+          <p>If \(a,b \in \mathbb{Z}\), the integer \(d>0\) is a common divisor of both \(a\) and \(b\), and there
+          exist \(m,n \in \mathbb{Z}\) such that \(am+bn=d\), then \(d = \gcd(a,b)\).</p>
+        </div>
+        <p><strong>Why this is true:</strong> Let \(g = \gcd(a,b)\). Because \(d\) is a common divisor of \(a\) and
+        \(b\), Corollary 15 tells us \(d \mid g\). On the other hand, \(g\) is <em>also</em> a common divisor of
+        \(a\) and \(b\) (that's what "gcd" means), and since \(d = am+bn\), and \(g\) divides both \(a\) and \(b\),
+        \(g\) must divide the combination \(am+bn = d\) too — so \(g \mid d\).</p>
+        <p>Now we have \(d \mid g\) <em>and</em> \(g \mid d\), with both \(d\) and \(g\) positive. Two positive whole
+        numbers that each divide the other must be equal (think about it: if \(d \le g\) from one direction and
+        \(g \le d\) from the other, the only way both are true is \(d = g\)). So \(d = \gcd(a,b)\). \(\blacksquare\)</p>
+        <div class="box note">
+          <span class="box-label">Why this corollary is genuinely useful</span>
+          <p>Corollary 16 gives you a <strong>shortcut for verifying</strong> a gcd computation: if you can find
+          <em>any</em> common divisor \(d\) and <em>any</em> way to write it as \(am+bn\), you're guaranteed
+          — with no further work — that \(d\) must be the gcd. This is exactly how you'll double check your answer
+          to Example 19 and the practice problem below.</p>
+        </div>
+        <div class="mark-done"><input type="checkbox" data-mark="corollaries"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#bezout-proof">← Back</a><a href="#example19">Next: Working Backwards →</a></div>
+      </section>
+
+      <!-- ============ EXAMPLE 19 ============ -->
+      <section class="step" id="example19">
+        <span class="step-kicker">Worked example</span>
+        <h2 class="step-title">Example 19: Actually finding m and n, line by line</h2>
+        <p>Bézout's Identity <em>guarantees</em> \(m\) and \(n\) exist, but the proof above doesn't directly hand them
+        to us — it just proves they're out there. To actually compute them, we reuse the exact same division lines
+        from Example 11, but read them <strong>backwards</strong>, substituting each equation into the previous one.
+        This technique is called <strong>back-substitution</strong>.</p>
+
+        <div class="box example">
+          <span class="box-label">Example 19</span>
+          <p>Find an integer solution to the equation \(616x + 427y = 7\).</p>
+        </div>
+        <p>We already know \(\gcd(616,427)=7\) from Example 11. Here are those same four division lines again, now
+        numbered so we can refer back to them:</p>
+        <div class="eq-block">
+          (1)&nbsp; \(616 = 427 \times 1 + 189\)<br>
+          (2)&nbsp; \(427 = 189 \times 2 + 49\)<br>
+          (3)&nbsp; \(189 = 49 \times 3 + 42\)<br>
+          (4)&nbsp; \(49 = 42 \times 1 + 7\)
+        </div>
+        <p>The trick: start at the line containing our gcd (line 4), solve it for 7, and then repeatedly replace
+        the "leftover" number (like 42, then 189, then 427) using the earlier lines — working from the bottom
+        equation up to the top one.</p>
+
+        <h3>Setting up</h3>
+        <div class="eq-block">Rewrite line (4) to isolate the remainder: \(7 = 49 - 42 \times 1 = 49 + 42 \times (-1)\)</div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>We just moved \(42 \times 1\) to the other side of equation (4). Writing it as "\(+42\times(-1)\)"
+            instead of "\(-42\)" is a small stylistic choice that makes the upcoming substitutions cleaner to read —
+            everything stays in "number times variable, plus number times variable" form.</p>
+          </div>
+        </details>
+
+        <h3>Substitution 1: replace 42 using line (3)</h3>
+        <div class="eq-block">
+          \(7 = 49 + [189 + 49(-3)](-1) = 49(4) + 189(-1)\) &nbsp;&nbsp; <em>from (3)</em>
+        </div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Line (3) says \(189 = 49 \times 3 + 42\), so solving for 42 gives \(42 = 189 + 49 \times (-3)\)
+            (the bracketed part). We substitute that expression everywhere "42" appeared in the previous line. Then
+            we expand the brackets: \(49 + [189-147](-1)\) becomes \(49 + 189(-1) + 49(3)\), and combining the two
+            "49" terms (\(49 \times 1 + 49 \times 3 = 49 \times 4\)) gives \(49(4) + 189(-1)\). Notice: 42 has
+            disappeared, and now only 49 and 189 remain.</p>
+          </div>
+        </details>
+
+        <h3>Substitution 2: replace 49 using line (2)</h3>
+        <div class="eq-block">
+          \(7 = [427 + 189(-2)](4) + 189(-1) = 427(4) + 189(-9)\) &nbsp;&nbsp; <em>from (2)</em>
+        </div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Line (2) says \(427 = 189 \times 2 + 49\), so solving for 49 gives \(49 = 427 + 189 \times (-2)\). We
+            substitute that wherever "49" appeared. Expanding \([427 + 189(-2)] \times 4\) gives
+            \(427(4) + 189(-8)\), and adding the existing \(189(-1)\) term combines to \(189(-8-1) = 189(-9)\). Now
+            only 427 and 189 remain.</p>
+          </div>
+        </details>
+
+        <h3>Substitution 3: replace 189 using line (1)</h3>
+        <div class="eq-block">
+          \(7 = 427(4) + [616 + 427(-1)](-9) = 427(13) + 616(-9)\) &nbsp;&nbsp; <em>from (1)</em>
+        </div>
+        <details class="why">
+          <summary>Why this line?</summary>
+          <div class="why-body">
+            <p>Line (1) says \(616 = 427 \times 1 + 189\), so solving for 189 gives \(189 = 616 + 427 \times (-1)\).
+            Substituting, \([616+427(-1)] \times (-9) = 616(-9) + 427(9)\). Adding the existing \(427(4)\) term
+            combines to \(427(4+9) = 427(13)\). Now only 427 and 616 remain — exactly our two original numbers!</p>
+          </div>
+        </details>
+
+        <div class="box key">
+          <span class="box-label">Final answer</span>
+          <p>\(7 = 616(-9) + 427(13)\), i.e. \(x = -9,\ y = 13\) solves \(616x + 427y = 7\).</p>
+        </div>
+        <details class="why">
+          <summary>Let's double-check this arithmetic</summary>
+          <div class="why-body">
+            <p>\(616 \times (-9) = -5544\), and \(427 \times 13 = 5551\). Adding: \(-5544 + 5551 = 7\). ✓ It checks
+            out. (And by Corollary 16 above — since 7 is a common divisor of 616 and 427, <em>and</em> we found
+            integers making \(616x+427y=7\) — this alone would have been enough to guarantee \(7=\gcd(616,427)\),
+            even if we hadn't already known it from Example 11!)</p>
+          </div>
+        </details>
+
+        <div class="mark-done"><input type="checkbox" data-mark="example19"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#corollaries">← Back</a><a href="#calculator2">Next: Extended calculator →</a></div>
+      </section>
+
+      <!-- ============ CALCULATOR 2 ============ -->
+      <section class="step" id="calculator2">
+        <span class="step-kicker">Interactive</span>
+        <h2 class="step-title">Extended GCD calculator: find m and n automatically</h2>
+        <p>Back-substitution by hand works but gets tedious for bigger numbers. This calculator uses an equivalent,
+        faster bookkeeping method (the "Extended Euclidean Algorithm") that tracks the same information
+        (a running quotient, remainder, and combination coefficients) in a single table instead of writing out
+        every substitution by hand. Try it with 616 and 427 first to confirm it matches Example 19 above, then try
+        your own numbers.</p>
+        <div class="calc">
+          <h4>Extended gcd calculator (solves \(am+bn=\gcd(a,b)\))</h4>
+          <div class="calc-row">
+            <div class="calc-field"><label for="extA">a</label><input type="number" id="extA" value="616" min="1"></div>
+            <div class="calc-field"><label for="extB">b</label><input type="number" id="extB" value="427" min="1"></div>
+            <button onclick="runExtCalc()">Compute m, n</button>
+          </div>
+          <div class="calc-output" id="extOutput"></div>
+        </div>
+        <div class="mark-done"><input type="checkbox" data-mark="calculator2"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#example19">← Back</a><a href="#practice">Next: Practice problem →</a></div>
+      </section>
+
+      <!-- ============ PRACTICE ============ -->
+      <section class="step" id="practice">
+        <span class="step-kicker">Your turn</span>
+        <h2 class="step-title">Practice Problem (Exercise 20)</h2>
+        <div class="box exercise">
+          <span class="box-label">Exercise 20</span>
+          <p>Find an integer solution to the equation \(1053x + 481y = \gcd(1053, 481)\).</p>
+        </div>
+        <p>Try to solve this yourself using the same two techniques from this guide:</p>
+        <ol>
+          <li>Use the Euclidean Algorithm (Concept 5 / the calculator in section 6) to find \(\gcd(1053,481)\) and
+          record every division line.</li>
+          <li>Use back-substitution (Example 19's method) or the extended calculator (section 11) to work backwards
+          and find \(x\) and \(y\).</li>
+        </ol>
+        <div class="calc practice-check">
+          <h4>Check your answer</h4>
+          <p style="margin-bottom:10px;font-size:0.92rem;">Enter the \(x\) and \(y\) you found. We'll compute
+          \(1053x+481y\) and tell you if it equals \(\gcd(1053,481)\).</p>
+          <div class="calc-row">
+            <div class="calc-field"><label for="pracX">x</label><input type="number" id="pracX"></div>
+            <div class="calc-field"><label for="pracY">y</label><input type="number" id="pracY"></div>
+            <button onclick="checkPractice()">Check</button>
+          </div>
+          <div class="practice-result" id="pracResult"></div>
+        </div>
+        <details class="why">
+          <summary>Stuck? Reveal the fully worked solution</summary>
+          <div class="why-body">
+            <p><strong>Step 1 — Euclidean Algorithm:</strong></p>
+            <div class="eq-block">
+              (1)&nbsp; \(1053 = 481 \times 2 + 91\)<br>
+              (2)&nbsp; \(481 = 91 \times 5 + 26\)<br>
+              (3)&nbsp; \(91 = 26 \times 3 + 13\)<br>
+              (4)&nbsp; \(26 = 13 \times 2 + 0\)
+            </div>
+            <p>So \(\gcd(1053, 481) = 13\).</p>
+            <p><strong>Step 2 — back-substitution:</strong></p>
+            <div class="eq-block">
+              \(13 = 91 - 26(3)\) &nbsp; from (3)<br>
+              \(= 91 - [481-91(5)](3) = 91(16) - 481(3)\) &nbsp; from (2)<br>
+              \(= [1053 - 481(2)](16) - 481(3) = 1053(16) - 481(35)\) &nbsp; from (1)
+            </div>
+            <p>So \(x=16,\ y=-35\) solves \(1053x+481y=13\). Check: \(1053 \times 16 = 16848\),
+            \(481 \times 35 = 16835\), and \(16848 - 16835 = 13\). ✓</p>
+            <p>(Note: there are infinitely many valid \((x,y)\) pairs — if you found a different pair, that's
+            perfectly fine as long as the checker above confirms it works!)</p>
+          </div>
+        </details>
+        <div class="mark-done"><input type="checkbox" data-mark="practice"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#calculator2">← Back</a><a href="#glossary">Next: Cheat sheet →</a></div>
+      </section>
+
+      <!-- ============ GLOSSARY ============ -->
+      <section class="step" id="glossary">
+        <span class="step-kicker">Reference</span>
+        <h2 class="step-title">Cheat sheet &amp; glossary</h2>
+        <p>A quick recap of everything covered, for review.</p>
+        <h3>The big three results</h3>
+        <div class="eq-block">
+          <strong>Division Algorithm:</strong> \(a = qb + r\), \(0 \le r < |b|\)<br><br>
+          <strong>Euclidean Algorithm:</strong> repeatedly apply the Division Algorithm, shifting divisor→dividend and
+          remainder→divisor, until the remainder is 0. The last nonzero remainder is \(\gcd(a,b)\).<br><br>
+          <strong>Bézout's Identity:</strong> \(am + bn = \gcd(a,b)\) always has an integer solution \((m,n)\), found
+          via back-substitution or the extended algorithm.
+        </div>
+        <h3>Glossary</h3>
+        <dl class="glossary-grid" id="glossaryList"></dl>
+        <div class="mark-done"><input type="checkbox" data-mark="glossary"> Mark this section as understood</div>
+        <div class="nav-buttons"><a href="#practice">← Back</a><a href="#start">↑ Back to top</a></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<footer class="progress-bar-fixed"><div class="fill" id="progressFill"></div></footer>
+
+<div id="drawer" role="dialog" aria-live="polite">
+  <button class="d-close" onclick="closeDrawer()">✕</button>
+  <div class="d-term" id="drawerTerm"></div>
+  <div class="d-body" id="drawerBody"></div>
+</div>
+
+<script>
+/* ================= Glossary data ================= */
+const GLOSSARY = {
+  "integer": "A whole number that can be positive, negative, or zero — like ..., -2, -1, 0, 1, 2, .... No fractions or decimals allowed. The set of all integers is written ℤ.",
+  "gcd": "Short for 'greatest common divisor'. Given two numbers a and b, it's the largest whole number that divides evenly into both.",
+  "quotient": "The whole-number result of how many times one number fits into another during division. In 13 = 4×3+1, the quotient is 3.",
+  "remainder": "What's left over after dividing as many whole times as possible. In 13 = 4×3+1, the remainder is 1. It's always non-negative and smaller than the divisor.",
+  "linear-combination": "An expression of the form (integer)×a + (integer)×b — that is, some whole-number multiple of a, plus some whole-number multiple of b, added together.",
+  "contradiction": "A proof technique: assume the opposite of what you want to prove, show that assumption leads to something impossible/absurd, and conclude the original assumption must have been false — so what you wanted to prove is true.",
+  "well-ordering": "The Well-Ordering Principle states: every non-empty set of positive integers (or non-negative integers) has a smallest element. This feels obvious for whole numbers (there's always a 'least' one), but it's not true for, say, all positive fractions — there's no smallest positive fraction, since you can always cut one in half. That's why this principle is specifically about whole numbers.",
+  "corollary": "A fact that follows quickly and easily from a theorem that was already proven, usually with little or no extra proof work needed.",
+  "divides": "We say 'd divides n' (written d | n) if n splits into groups of size d with nothing left over, i.e. n = d × k for some whole number k.",
+  "set-builder": "Notation like {ax+by : x,y ∈ ℤ} means 'the set of all values you get by plugging every possible integer x and y into the expression ax+by'.",
+  "theorem": "A mathematical statement that has been proven to be true, using logical steps from facts already established.",
+  "proof": "A logical, step-by-step argument that shows a statement must be true, starting from facts we already know or agree on."
+};
+
+const LABELS = {
+  "gcd": "Greatest Common Divisor (gcd)",
+  "well-ordering": "Well-Ordering Principle",
+  "set-builder": "Set-Builder Notation"
+};
+function prettyLabel(key){
+  if(LABELS[key]) return LABELS[key];
+  const label = key.replace(/-/g,' ');
+  return label.charAt(0).toUpperCase()+label.slice(1);
+}
+function openDrawer(term){
+  const d = document.getElementById('drawer');
+  document.getElementById('drawerTerm').textContent = prettyLabel(term);
+  document.getElementById('drawerBody').textContent = GLOSSARY[term] || "Definition coming soon.";
+  d.classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+}
+document.querySelectorAll('.term').forEach(el=>{
+  el.addEventListener('click', ()=> openDrawer(el.dataset.term));
+});
+
+/* populate glossary section */
+(function(){
+  const list = document.getElementById('glossaryList');
+  Object.keys(GLOSSARY).sort().forEach(key=>{
+    const item = document.createElement('div');
+    item.className='glossary-item';
+    item.innerHTML = `<dt>${prettyLabel(key)}</dt><dd>${GLOSSARY[key]}</dd>`;
+    list.appendChild(item);
+  });
+})();
+
+/* ================= Sidebar active-link + progress ================= */
+const sections = document.querySelectorAll('section.step');
+const navLinks = document.querySelectorAll('nav.side a');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      const link = document.querySelector(`nav.side a[href="#${entry.target.id}"]`);
+      if(link) link.classList.add('active');
+    }
+  });
+}, {rootMargin: "-40% 0px -55% 0px"});
+sections.forEach(s=>observer.observe(s));
+
+/* mobile menu */
+const menuToggle = document.getElementById('menuToggle');
+const sideNav = document.getElementById('sideNav');
+menuToggle.addEventListener('click', ()=> sideNav.classList.toggle('open'));
+navLinks.forEach(l=>l.addEventListener('click', ()=> sideNav.classList.remove('open')));
+
+/* progress checkboxes persisted in localStorage */
+const STORAGE_KEY = 'euclid-guide-progress';
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveProgress(p){ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
+function updateProgressUI(){
+  const p = loadProgress();
+  const marks = document.querySelectorAll('[data-mark]');
+  let done = 0;
+  marks.forEach(cb=>{
+    const id = cb.dataset.mark;
+    cb.checked = !!p[id];
+    const link = document.querySelector(`nav.side a[href="#${id}"]`);
+    if(link){
+      link.classList.toggle('done', !!p[id]);
+      link.querySelector('.check').textContent = p[id] ? '✓' : '';
+    }
+    if(p[id]) done++;
+  });
+  document.getElementById('progressFill').style.width = (marks.length? (done/marks.length*100):0) + '%';
+}
+document.querySelectorAll('[data-mark]').forEach(cb=>{
+  cb.addEventListener('change', ()=>{
+    const p = loadProgress();
+    p[cb.dataset.mark] = cb.checked;
+    saveProgress(p);
+    updateProgressUI();
+  });
+});
+updateProgressUI();
+
+/* ================= Calculators ================= */
+function divmod(a,b){
+  const q = Math.floor(a/b);
+  const r = a - q*b;
+  return [q,r];
+}
+
+function runGcdCalc(){
+  let a = parseInt(document.getElementById('gcdA').value,10);
+  let b = parseInt(document.getElementById('gcdB').value,10);
+  const out = document.getElementById('gcdOutput');
+  if(!Number.isInteger(a) || !Number.isInteger(b) || a<=0 || b<=0){
+    out.innerHTML = '<div class="error-banner">Please enter two positive whole numbers.</div>';
+    return;
+  }
+  if(a < b){ [a,b] = [b,a]; }
+  let rows = [];
+  let x = a, y = b;
+  while(y !== 0){
+    const [q,r] = divmod(x,y);
+    rows.push({x,y,q,r});
+    x = y; y = r;
+  }
+  const gcd = x;
+  let html = '<table class="steps"><tr><th>Equation</th><th>Quotient</th><th>Remainder</th></tr>';
+  rows.forEach(row=>{
+    html += `<tr><td>${row.x} = ${row.y} × ${row.q} + ${row.r}</td><td>${row.q}</td><td>${row.r}</td></tr>`;
+  });
+  html += '</table>';
+  html += `<div class="result-banner">gcd(${a}, ${b}) = ${gcd}</div>`;
+  out.innerHTML = html;
+}
+
+function runExtCalc(){
+  let a = parseInt(document.getElementById('extA').value,10);
+  let b = parseInt(document.getElementById('extB').value,10);
+  const out = document.getElementById('extOutput');
+  if(!Number.isInteger(a) || !Number.isInteger(b) || a<=0 || b<=0){
+    out.innerHTML = '<div class="error-banner">Please enter two positive whole numbers.</div>';
+    return;
+  }
+  const origA = a, origB = b;
+  let oldR = a, r = b;
+  let oldS = 1, s = 0;
+  let oldT = 0, t = 1;
+  let rows = [];
+  while(r !== 0){
+    const q = Math.floor(oldR/r);
+    rows.push({oldR, r, q, oldS, oldT});
+    [oldR, r] = [r, oldR - q*r];
+    [oldS, s] = [s, oldS - q*s];
+    [oldT, t] = [t, oldT - q*t];
+  }
+  const gcd = oldR, m = oldS, n = oldT;
+  let html = '<table class="steps"><tr><th>Dividend</th><th>Divisor</th><th>Quotient</th><th>Running m</th><th>Running n</th></tr>';
+  rows.forEach(row=>{
+    html += `<tr><td>${row.oldR}</td><td>${row.r}</td><td>${row.q}</td><td>${row.oldS}</td><td>${row.oldT}</td></tr>`;
+  });
+  html += '</table>';
+  html += `<div class="result-banner">gcd(${origA}, ${origB}) = ${gcd} &nbsp;·&nbsp; m = ${m}, n = ${n} &nbsp;·&nbsp; check: ${origA}×(${m}) + ${origB}×(${n}) = ${origA*m + origB*n}</div>`;
+  out.innerHTML = html;
+}
+
+function gcd2(a,b){ while(b){ [a,b] = [b, a % b]; } return a; }
+
+function checkPractice(){
+  const x = parseInt(document.getElementById('pracX').value,10);
+  const y = parseInt(document.getElementById('pracY').value,10);
+  const resultEl = document.getElementById('pracResult');
+  if(!Number.isInteger(x) || !Number.isInteger(y)){
+    resultEl.className='practice-result bad';
+    resultEl.textContent = 'Please enter whole numbers for both x and y.';
+    return;
+  }
+  const target = gcd2(1053,481);
+  const value = 1053*x + 481*y;
+  if(value === target){
+    resultEl.className='practice-result ok';
+    resultEl.textContent = `Correct! 1053×(${x}) + 481×(${y}) = ${value} = gcd(1053,481). Nicely done.`;
+  } else {
+    resultEl.className='practice-result bad';
+    resultEl.textContent = `Not quite: 1053×(${x}) + 481×(${y}) = ${value}, but gcd(1053,481) = ${target}. Try again, or reveal the worked solution below.`;
+  }
+}
+</script>
+
+</body>
+</html>
