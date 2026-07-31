@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 2 · Diophantine Equations &amp; Primes — Number Theory From Zero</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">Unit 2 · from the handout "Number Theory II"</div>
+  <h1>Diophantine Equations &amp; Primes</h1>
+  <p>When does ax + by = c have whole-number solutions — and how to find them all.
+     Then: what primes really are, why every number factors into primes exactly one way,
+     and Euclid's 2300-year-old proof that primes never run out.</p>
+</header>
+
+<nav class="toc">
+  <a class="home" href="index.html">Home</a>
+  <a href="#ch1">1 Key lemma</a>
+  <a href="#ch2">2 LDEs</a>
+  <a href="#ch3">3 Solvability</a>
+  <a href="#ch4">4 Example 6</a>
+  <a href="#ch5">5 All solutions</a>
+  <a href="#ch6">6 Shortcuts</a>
+  <a href="#ch7">7 Non-negative</a>
+  <a href="#ch8">8 Primes</a>
+  <a href="#ch9">9 Theorem 13</a>
+  <a href="#ch10">10 FTA</a>
+  <a href="#ch11">11 Applications</a>
+  <a href="#ch12">12 Infinitude</a>
+  <a href="#ch13">13 Problems</a>
+  <a href="#ch14">14 Playground</a>
+</nav>
+
+<main>
+
+<!-- ==================== CHAPTER 1 ==================== -->
+<section class="chapter" id="ch1">
+  <span class="chapter-tag">Chapter 1 · Proposition 1</span>
+  <h2>The key lemma: coprime numbers can be "cancelled"</h2>
+
+  <p>Unit 2 opens with one small result that gets used over and over — in the general-solution
+     formula (Chapter 5) <em>and</em> in the theory of primes (Chapter 9). The handout leaves the proof
+     to you (Exercise 2); we'll do it together.</p>
+
+  <div class="keyidea">
+    <span class="label">Proposition 1</span>
+    If a | bc and gcd(a, b) = 1, then a | c.
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    a fits into the product bc. If a shares <em>nothing</em> with b (coprime!), then all of a's "fitting"
+    must be happening inside c — so a fits into c alone. See why the coprimality matters with a
+    counterexample: 6 | (4 · 3), but 6 ∤ 4 and 6 ∤ 3. Here gcd(6, 4) = 2 ≠ 1, so 6's factors got
+    <em>split</em> between the 4 and the 3. Coprimality forbids the splitting.
+  </div>
+
+  <h3>Exercise 2: prove it (then reveal)</h3>
+  <p>Hint before you try: you know gcd(a, b) = 1, and there is exactly one theorem that turns
+     a gcd into an <em>equation</em>… (Unit 1, Chapter 10.)</p>
+  <details>
+    <summary>Reveal the proof, step by step</summary>
+    <ol>
+      <li><strong>Turn the gcd into an equation.</strong> Bézout with gcd(a, b) = 1: there exist m, n ∈ ℤ with
+        <div class="mathblock"><div class="row">am + bn = 1</div></div></li>
+      <li><strong>Multiply the whole equation by c</strong> (to make the thing we care about appear):
+        <div class="mathblock"><div class="row">acm + bcn = c</div></div></li>
+      <li><strong>Show a divides the left side.</strong> a | acm (obviously — it's a times something), and
+          a | bc by assumption so a | bcn. By the combo rule (Unit 1, Proposition 3(ii)), a divides the sum.</li>
+      <li>The sum <em>is</em> c. So a | c. ∎</li>
+    </ol>
+    <p class="arrownote">The "multiply Bézout's equation by c" move is a classic. You'll see it again.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Proposition 1: <em>a | bc and gcd(a, b) = 1 ⟹ a | c.</em> Star it.</li>
+      <li>Counterexample showing coprimality is needed: 6 | 12 = 4 · 3 but 6 ∤ 4, 6 ∤ 3.</li>
+      <li>Proof in one line: "Bézout: am + bn = 1; multiply by c: acm + bcn = c; a divides both terms, hence c."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 2 ==================== -->
+<section class="chapter" id="ch2">
+  <span class="chapter-tag">Chapter 2 · Definition 3</span>
+  <h2>What is a Linear Diophantine Equation?</h2>
+
+  <div class="keyidea">
+    <span class="label">Definition 3</span>
+    Given a, b, d ∈ ℤ, a <strong>Linear Diophantine Equation</strong> (in two variables) is any equation of the form
+    <div class="mathblock" style="margin-bottom:0">ax + by = d</div>
+  </div>
+
+  <p>Breaking the name down: <em>linear</em> = no squares or products of the unknowns, just x and y times
+     constants; <em>Diophantine</em> (after the ancient Greek mathematician Diophantus) = <strong>we only accept
+     whole-number solutions</strong>. That last part is the entire game. As the handout notes, equations like
+     616x + 427y = 5 have loads of <em>fraction</em> solutions (take x = 0, y = 5/427). The interesting question
+     is whether whole numbers x, y exist.</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    A Diophantine problem sounds like: "Stamps come in 616-cent and 427-cent denominations. Can you
+    combine them (allowing refunds — that's negative coefficients) to hit exactly 5 cents? Exactly 7?"
+    Whole stamps only — you can't tear one into fractions.
+  </div>
+
+  <p>You already solved one! Unit 1's Example 19 solved 616x + 427y = 7. This unit answers the two
+     remaining questions: <strong>which targets d are hittable at all</strong>, and <strong>how to find every
+     solution</strong> rather than just one.</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Definition: an LDE is <em>ax + by = d</em> with a, b, d given integers, seeking <em>integer</em> solutions x, y.</li>
+      <li>Key mindset: "Diophantine = whole numbers only."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 3 ==================== -->
+<section class="chapter" id="ch3">
+  <span class="chapter-tag">Chapter 3 · Theorem 4</span>
+  <h2>Which targets are hittable? The solvability test</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 4</span>
+    If a, b, c ∈ ℤ, then ax + by = c has a solution <strong>if and only if gcd(a, b) | c</strong>.
+  </div>
+
+  <p>First, decode "if and only if" (often written "iff" or "⟺"): it means the two statements are a
+     package deal — each implies the other. So the theorem makes <em>two</em> promises:
+     (⇐) if gcd(a, b) divides c, a solution exists; (⇒) if a solution exists, gcd(a, b) divides c.
+     Proving an "iff" always means proving both directions separately.</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    Every number you can build as ax + by is automatically a multiple of gcd(a, b) — because the gcd
+    fits into a and into b, so it fits into any combination. And conversely every multiple of the gcd
+    is reachable, because Bézout reaches the gcd itself and you can scale up. So the reachable targets
+    are <em>exactly</em> the multiples of the gcd. With gcd(616, 427) = 7: target 7 ✓, target 14 ✓, target 5 ✗.
+  </div>
+
+  <h3>Exercise 5: prove it (then reveal)</h3>
+  <details>
+    <summary>Reveal the proof of both directions</summary>
+    <p><strong>(⇐) Suppose gcd(a, b) | c.</strong> Write g = gcd(a, b) and c = gk for some integer k.
+       Bézout gives m, n with am + bn = g. Multiply the whole equation by k:
+       a(mk) + b(nk) = gk = c. So x = mk, y = nk is a solution. ∎</p>
+    <p><strong>(⇒) Suppose a solution (x, y) exists.</strong> g divides a and divides b, so by the combo rule
+       g | (ax + by) = c. ∎</p>
+    <p class="arrownote">Notice the two directions have totally different flavors: one <em>constructs</em>
+    a solution (scale Bézout), the other just <em>checks</em> divisibility (combo rule).</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 4 (solvability test): <em>ax + by = c is solvable in integers ⟺ gcd(a, b) | c.</em></li>
+      <li>"iff / ⟺" = both directions must hold; proofs of iff statements have two halves.</li>
+      <li>Recipe for building a solution when the test passes: <em>Bézout for the gcd, then multiply through by c/gcd.</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 4 ==================== -->
+<section class="chapter" id="ch4">
+  <span class="chapter-tag">Chapter 4 · Example 6</span>
+  <h2>Worked example: find a solution to 504x + 1155y = 42</h2>
+
+  <p>This is the unit's carry-through example — the same numbers reappear in Chapters 5, 6, and 7.
+     Watch the full pipeline: Euclid → solvability check → back-substitute → scale.</p>
+
+  <h3>Step 1: Euclidean Algorithm (bigger number first)</h3>
+  <table class="steps">
+    <tr><th>Division</th><th>Commentary</th></tr>
+    <tr><td class="eq">1155 = 504 · <span class="hl-q">2</span> + <span class="hl-r">147</span></td><td>504 fits into 1155 twice (1008), leaving 147.</td></tr>
+    <tr><td class="eq">504 = 147 · <span class="hl-q">3</span> + <span class="hl-r">63</span></td><td>147 fits into 504 three times (441), leaving 63.</td></tr>
+    <tr><td class="eq">147 = 63 · <span class="hl-q">2</span> + <span class="hl-r">21</span></td><td>63 fits twice (126), leaving 21.</td></tr>
+    <tr><td class="eq">63 = 21 · <span class="hl-q">3</span> + <span class="hl-r">0</span></td><td>Remainder 0 — stop. gcd = <strong>21</strong>.</td></tr>
+  </table>
+
+  <h3>Step 2: solvability check (Theorem 4)</h3>
+  <p>Is the target 42 a multiple of gcd = 21? Yes: 42 = 21 · 2. Solution guaranteed to exist —
+     and the factor 2 tells us we'll need to <em>double</em> at the end. If the target had been, say, 50,
+     we would stop right here and answer "no integer solutions."</p>
+
+  <h3>Step 3: back-substitute to hit the gcd (21)</h3>
+  <p>Rearrange each line for its remainder: 21 = 147 + 63(−2), &nbsp; 63 = 504 + 147(−3), &nbsp; 147 = 1155 + 504(−2). Then climb:</p>
+  <table class="steps">
+    <tr><th>Move</th><th>The equation</th><th>What happened</th></tr>
+    <tr><td>Start</td><td class="eq">21 = 147 + 63 · (−2)</td><td>The gcd line, rearranged.</td></tr>
+    <tr>
+      <td>Sub 63</td>
+      <td class="eq">21 = 147 + <span class="hl-sub">[504 + 147(−3)]</span>(−2)<br>&nbsp;&nbsp;= 147(7) + 504(−2)</td>
+      <td>Replaced 63. Tidy: 147(1) + 147(6) = 147(7).</td>
+    </tr>
+    <tr>
+      <td>Sub 147</td>
+      <td class="eq">21 = <span class="hl-sub">[1155 + 504(−2)]</span>(7) + 504(−2)<br>&nbsp;&nbsp;= 1155(7) + 504(−16)</td>
+      <td>Replaced 147. Tidy: 504(−14) + 504(−2) = 504(−16). Original numbers only — done climbing.</td>
+    </tr>
+  </table>
+  <p class="arrownote">Check: 1155 · 7 = 8085 and 504 · 16 = 8064; difference 21. ✓</p>
+
+  <h3>Step 4: scale to the real target</h3>
+  <p>We hit 21, but the target is 42 = 21 · 2. Multiply the whole identity by 2:</p>
+  <div class="mathblock">
+    <div class="row">504 · (<strong>−32</strong>) + 1155 · (<strong>14</strong>) = 42</div>
+  </div>
+  <p>So <strong>x = −32, y = 14</strong>. Check: 504 · 32 = 16128, 1155 · 14 = 16170, difference 42 ✓.</p>
+
+  <h3>Exercise 7: your turn — solve 1053x + 481y = 39</h3>
+  <p>You did all the hard work in Unit 1's Exercise 20 (gcd = 13, and 1053(16) + 481(−35) = 13). Finish the job.</p>
+  <details>
+    <summary>Reveal the solution</summary>
+    <p>Solvability: gcd = 13 and 39 = 13 · 3 ✓. Scale the Unit 1 identity by 3:
+       1053 · (48) + 481 · (−105) = 39. So <strong>x = 48, y = −105</strong>.
+       Check: 1053 · 48 = 50544; 481 · 105 = 50505; difference 39 ✓.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>The 4-step recipe for one solution of ax + by = c:
+          <em>(1) Euclid for g = gcd(a,b); (2) check g | c — if not, NO solutions; (3) back-substitute to get am + bn = g; (4) multiply through by c/g.</em></li>
+      <li>Copy the full worked example 504x + 1155y = 42 → (x, y) = (−32, 14). Chapters 5–7 keep using it.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 5 ==================== -->
+<section class="chapter" id="ch5">
+  <span class="chapter-tag">Chapter 5 · Proposition 8</span>
+  <h2>From one solution to ALL solutions</h2>
+
+  <p>The handout drops a fact that surprises everyone at first: a solvable Diophantine equation has
+     <strong>infinitely many</strong> solutions. Why? Here's the idea with our example
+     504x + 1155y = 42: increase x by 55 and decrease y by 24. The change in the left side is
+     504 · 55 − 1155 · 24 = 27720 − 27720 = 0 — no net change! You can shift like that forever, in either
+     direction. The general recipe:</p>
+
+  <div class="keyidea">
+    <span class="label">Proposition 8 (the general solution)</span>
+    Suppose (x₀, y₀) satisfies ax₀ + by₀ = c, and d = gcd(a, b) ≠ 0. Then <em>every</em> solution of
+    ax + by = c is given by
+    <div class="mathblock" style="margin-bottom:0">
+      x = x₀ + n·(b/d), &nbsp;&nbsp; y = y₀ − n·(a/d), &nbsp;&nbsp; n ∈ ℤ
+    </div>
+  </div>
+
+  <p>Read it as: <em>start from any one solution; slide x by multiples of b/d while sliding y the opposite
+     way by multiples of a/d.</em> The handout notes it doesn't matter which variable gets the minus sign,
+     as long as they oppose. Each integer n gives one solution; different n give different solutions;
+     and — this is the content of the proof — <strong>no solutions exist outside this family</strong>.</p>
+
+  <h3>The proof, line by line</h3>
+  <p>Two things to show: (A) every solution has this form, and (B) everything of this form is a solution.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Subtract the equations ax₀ + by₀ = c and ax + by = c to find that a(x − x₀) + b(y − y₀) = 0.</div>
+      <div class="expl">Part (A). Let (x, y) be <em>any</em> solution. Both pairs hit the same target c, so subtracting kills c and leaves a relation between the two solutions: a(x − x₀) = −b(y − y₀). "The change in the a-part exactly cancels the change in the b-part."</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Divide through by d and re-arrange to find that (a/d)(x − x₀) = −(b/d)(y − y₀).</div>
+      <div class="expl">d divides both a and b, so a/d and b/d are integers — this is a legal division. Why divide at all? To make the two coefficients <em>coprime</em>, which unlocks Proposition 1. That's the next line.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">We showed in a previous exercise that gcd(a/d, b/d) = 1.</div>
+      <div class="expl">That "previous exercise" is Unit 1's Exercise 18 (Chapter 12) — dividing out the gcd leaves coprime numbers. Told you it would get used!</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Moreover, b/d divides the right hand side, and so must also divide the left hand side. Since gcd(a/d, b/d) = 1, then by Proposition 1 we know that (b/d) | (x − x₀).</div>
+      <div class="expl">b/d obviously divides −(b/d)(y − y₀); since the two sides are equal, b/d divides (a/d)(x − x₀) too. Now the key lemma: b/d divides that product while being coprime to a/d — so b/d must divide the other factor, (x − x₀).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">So there exists n ∈ ℤ such that x − x₀ = n(b/d).</div>
+      <div class="expl">Unpack the divisibility we just proved: the gap between any solution's x and our x₀ is a whole multiple of b/d. That's exactly the "slide x by multiples of b/d" claim! Solving: x = x₀ + n(b/d).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">In both cases, we can solve for x and y to find that x = x₀ + n(b/d), y = y₀ − n(a/d).</div>
+      <div class="expl">Plug x − x₀ = n(b/d) back into a(x − x₀) = −b(y − y₀): the left side is a·n·(b/d), so y − y₀ = −n(a/d), i.e. y = y₀ − n(a/d). Every solution fits the pattern. Part (A) done.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Now in fact every such n works, since ax + by = a(x₀ + n(b/d)) + b(y₀ − n(a/d)) = (ax₀ + by₀) + (anb/d − anb/d) = ax₀ + by₀ = c.</div>
+      <div class="expl">Part (B) — the easy direction: plug the formula in. The two n-terms are identical with opposite signs and vanish (that's the "+55, −24" cancellation from the intro, in general form). What's left is c. Every n gives a valid solution. ∎</div>
+    </div>
+  </div>
+
+  <h3>Example 9: all solutions of 504x + 1155y = 42</h3>
+  <p>Particular solution (Chapter 4): (x₀, y₀) = (−32, 14). And d = 21, so b/d = 1155/21 = 55 and a/d = 504/21 = 24:</p>
+  <div class="mathblock">
+    <div class="row">x = −32 + 55n, &nbsp;&nbsp; y = 14 − 24n, &nbsp;&nbsp; n ∈ ℤ</div>
+  </div>
+  <p>Try n = 1: (23, −10). Check: 504 · 23 + 1155 · (−10) = 11592 − 11550 = 42 ✓. Every integer n works like this.</p>
+
+  <h3>Exercise 10: all solutions of 1053x + 481y = 39</h3>
+  <details>
+    <summary>Reveal the answer</summary>
+    <p>Particular solution (Chapter 4): (48, −105). d = 13, b/d = 481/13 = 37, a/d = 1053/13 = 81:</p>
+    <div class="mathblock"><div class="row">x = 48 + 37n, &nbsp;&nbsp; y = −105 − 81n, &nbsp;&nbsp; n ∈ ℤ</div></div>
+    <p>(Your formula may look different if your particular solution differed — both describe the same set of pairs.)</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Proposition 8: from one solution (x₀, y₀), ALL solutions are <em>x = x₀ + n(b/d), y = y₀ − n(a/d)</em> where d = gcd(a, b). Memorize: "slide by b/d and a/d, opposite signs."</li>
+      <li>Proof idea in one line: "subtract two solutions, divide by d, coprimality + Proposition 1 forces the gap in x to be a multiple of b/d."</li>
+      <li>Worked instance: 504x + 1155y = 42 has x = −32 + 55n, y = 14 − 24n.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 6 ==================== -->
+<section class="chapter" id="ch6">
+  <span class="chapter-tag">Chapter 6 · A cleaner workflow</span>
+  <h2>The normalization shortcut: divide by the gcd first</h2>
+
+  <p>The handout offers a tidier route through the same problem. Instead of dragging big numbers through
+     back-substitution, <strong>divide the entire equation by the gcd at the start</strong>:</p>
+
+  <div class="mathblock">
+    <div class="row">504x + 1155y = 42 &nbsp;&nbsp;<span class="arrownote">÷ 21 →</span>&nbsp;&nbsp; 24x + 55y = 2</div>
+  </div>
+
+  <p>The new equation has the <em>same solutions</em> (we divided both sides by the same nonzero number), but
+     the coefficients 24 and 55 are coprime — gcd 1. Now solve 24x + 55y = 1 and double. The Euclidean
+     algorithm on the small numbers:</p>
+
+  <div class="mathblock">
+    <div class="row left">55 = 24 · 2 + 7</div>
+    <div class="row left">24 = 7 · 3 + 3</div>
+    <div class="row left">7 = 3 · 2 + 1 &nbsp;&nbsp;<span class="arrownote">← gcd 1, as expected</span></div>
+    <div class="row left">3 = 1 · 3 + 0</div>
+  </div>
+
+  <p>Back-substitute (smaller numbers = fewer arithmetic slips):</p>
+  <div class="mathblock">
+    <div class="row left">1 = 7 + 3 · (−2)</div>
+    <div class="row left">&nbsp;&nbsp;= 7 + <span class="hl-sub">[24 + 7(−3)]</span>(−2) = 7(7) + 24(−2)</div>
+    <div class="row left">&nbsp;&nbsp;= <span class="hl-sub">[55 + 24(−2)]</span>(7) + 24(−2) = 55(7) + 24(−16)</div>
+  </div>
+
+  <p>Multiply by 2: 24(−32) + 55(14) = 2. So (x, y) = (−32, 14) — the same solution as before, as
+     the handout points out. And the general solution reads off instantly, because after normalizing,
+     d = 1: slide x by 55 and y by 24:</p>
+  <div class="mathblock">
+    <div class="row">x = −32 + 55n, &nbsp;&nbsp; y = 14 − 24n &nbsp;&nbsp;<span class="arrownote">— same as Example 9 ✓</span></div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Shortcut: <em>divide ax + by = c through by g = gcd(a, b) first</em> (if g ∤ c, no solutions). The reduced equation has coprime coefficients, smaller arithmetic, and the general-solution slides are just the reduced coefficients themselves.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 7 ==================== -->
+<section class="chapter" id="ch7">
+  <span class="chapter-tag">Chapter 7 · Example 11</span>
+  <h2>Restricted solutions: which ones are non-negative?</h2>
+
+  <p>Real-life problems ("how many 504-gram boxes and 1155-gram crates…") usually forbid negative answers.
+     Once you have the general solution, such questions become <em>inequalities in n</em>. The handout's Example 11:
+     find all non-negative solutions to 504x + 1155y = 42, if any exist.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">We know that the general solutions are of the form x = −32 + 55n and y = 14 − 24n.</div>
+      <div class="expl">Start from the complete family (Example 9). Every solution corresponds to exactly one integer n — so we just need to find which n values keep both coordinates ≥ 0.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">We require both numbers to be positive, giving −32 + 55n &gt; 0 and 14 − 24n &gt; 0, which we can solve for n to get 32/55 &lt; n &lt; 14/24.</div>
+      <div class="expl">Turn each requirement into an inequality and isolate n. First one: 55n &gt; 32, so n &gt; 32/55 ≈ 0.58. Second: 24n &lt; 14, so n &lt; 14/24 ≈ 0.58(3). So n must live in the tiny window between 0.582 and 0.583.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">There are no integers which satisfy this equation, so there are no non-negative solutions. ■</div>
+      <div class="expl">n must be a whole number, and no whole number sits strictly between 0.582 and 0.583. The window is empty — so despite having infinitely many integer solutions, this equation has not a single non-negative one.</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Recipe for restricted solutions: <em>write the general solution → impose the restrictions as inequalities on n → solve for the window of n → list the integers inside it (possibly none).</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 8 ==================== -->
+<section class="chapter" id="ch8">
+  <span class="chapter-tag">Chapter 8 · Definition 12</span>
+  <h2>Primes: the atoms of the integers</h2>
+
+  <div class="keyidea">
+    <span class="label">Definition 12</span>
+    A <strong>prime number</strong> is any positive integer greater than 1 that cannot be written as the
+    product of two smaller natural numbers.
+  </div>
+
+  <p>So 7 is prime (try to write it as a product of smaller positives: 1·7 doesn't count — 7 isn't smaller;
+     nothing else works). But 6 = 2 · 3 is not prime; non-primes greater than 1 are called
+     <strong>composite</strong>. Note the fine print: <strong>1 is not prime</strong> — by decree. You'll see
+     exactly why mathematicians excluded it when we reach unique factorization (Chapter 10): allowing 1
+     would break uniqueness, since 6 = 2·3 = 1·2·3 = 1·1·2·3 …</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    Primes are the numbers that can't be broken into smaller multiplicative pieces — the
+    <em>atoms</em> of multiplication. The first few: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, …
+    Every other number is built by multiplying atoms together (that's Chapter 10's big theorem).
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Definition: <em>a prime is an integer &gt; 1 that isn't a product of two smaller natural numbers.</em> "Composite" = greater than 1 and not prime. <strong>1 is neither.</strong></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 9 ==================== -->
+<section class="chapter" id="ch9">
+  <span class="chapter-tag">Chapter 9 · Theorem 13</span>
+  <h2>The deeper truth about primes: if p divides a product, it divides a factor</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 13 (Euclid's Lemma, essentially)</span>
+    A number p ∈ ℤ⁺ (greater than 1) is prime <strong>if and only if</strong>: for any a, b ∈ ℤ,
+    if p | ab then p | a or p | b.
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    A prime can't "half-divide" a product: if 7 divides a·b, then 7 fully divides a or fully divides b —
+    it cannot split its divisibility between them. Composite numbers CAN split: 6 divides 4 · 3 = 12
+    while dividing neither 4 nor 3 (its factor 2 went into the 4, its factor 3 into the 3).
+    The handout says this property is taken as <em>the very definition</em> of prime in higher mathematics —
+    it captures what primes are <em>for</em> better than "no smaller factors" does.
+  </div>
+
+  <p>By the way, that composite example answers <strong>Exercise 15</strong> (find p, a, b with p not prime,
+     p | ab, p ∤ a, p ∤ b): take p = 6, a = 4, b = 3. And <strong>Exercise 14</strong> asks you to write the theorem
+     in logic notation:</p>
+  <div class="mathblock">
+    <div class="row">p prime &nbsp;⟺&nbsp; ∀a, b ∈ ℤ, &nbsp;(p | ab) ⟹ (p | a) ∨ (p | b)</div>
+  </div>
+  <p class="arrownote">(∀ = "for all", ⟹ = "implies", ∨ = "or".)</p>
+
+  <h3>The proof, line by line</h3>
+  <p>An "iff," so two directions. Watch for two classic techniques: using coprimality via Proposition 1,
+     and proving by <em>contrapositive</em>.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">(⇒) Assume that p is prime and that p | ab. If p | a we are done, so assume that p does not divide a, in which case gcd(a, p) = 1.</div>
+      <div class="expl">Direction 1: prime ⟹ the splitting property. Given p | ab, we must show p | a or p | b. If p | a happens, there's nothing to do. Otherwise: the divisors of a prime p are only 1 and p; since p ∤ a, the only common divisor of p and a is 1, i.e. gcd(a, p) = 1 — coprime.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">By Proposition 1, it then follows that p | b.</div>
+      <div class="expl">Chapter 1's lemma, doing its job: p | ab with gcd(p, a) = 1 forces p | b. Either way, p divides one of the factors. Direction 1 done.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">(⇐) Conversely, we will proceed by the contrapositive; that is, we will show that if p is not prime, then there exists a, b such that p | ab but neither p | a nor p | b.</div>
+      <div class="expl">Direction 2 should say: "splitting property ⟹ prime." The <strong>contrapositive</strong> flips and negates: "not prime ⟹ property fails." A statement and its contrapositive are logically identical — proving one proves the other — and here the flipped version is far easier to attack, because "not prime" gives us something concrete to work with (a factorization!).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Assume that p is not a prime, so it is necessarily composite. We can thus write p = rs for 1 &lt; r ≤ s &lt; p. Hence p | rs but p divides neither r nor s.</div>
+      <div class="expl">Not prime (and greater than 1) means composite: p = rs with both factors strictly between 1 and p. Now witness the failure: p certainly divides rs (it equals rs!). But p can't divide r or s — they're positive and <em>smaller</em> than p, and a number can't divide a smaller positive number (Proposition 3(v)). So the splitting property fails, with a = r, b = s. Contrapositive proved. ∎</div>
+    </div>
+  </div>
+
+  <h3>Two quick exercises using the theorem</h3>
+  <p><strong>Exercise 16:</strong> show that p | n ⟺ p | n² (for p prime). Try it — one direction is trivial, the other is Theorem 13 with a = b = n.</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>(⇒) If p | n, then n² = n · n is n times an integer times… simply: n² = (n)(n), and p | n gives
+       n = pk, so n² = p(kn). Divisible. (⇐) If p | n² = n · n, Theorem 13 says p | n or p | n — that is, p | n. ∎
+       <span class="arrownote">Note how the composite counterexample fails this: 4 | 6² = 36 but 4 ∤ 6.</span></p>
+  </details>
+
+  <p><strong>Exercise 17:</strong> show that √p is irrational for every prime p. (Emulate the classic √2 proof;
+     Exercise 16 is the key ingredient.)</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Suppose (for contradiction) √p = m/n with m, n whole, n ≠ 0, and the fraction fully reduced:
+       gcd(m, n) = 1. Square both sides and clear denominators: m² = p n². So p | m², and by Exercise 16,
+       p | m. Write m = pk. Substitute: p²k² = pn², so pk² = n². Thus p | n², and again p | n.
+       Now p divides both m and n — contradicting gcd(m, n) = 1. So no such fraction exists: √p is irrational. ∎</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 13: <em>p (&gt; 1) is prime ⟺ (p | ab ⟹ p | a or p | b).</em> Add: "this is the 'real' definition of prime; extends to products of many factors."</li>
+      <li>Counterexample for composites: 6 | 4·3, yet 6 ∤ 4 and 6 ∤ 3.</li>
+      <li>New technique — <em>proof by contrapositive</em>: to prove "A ⟹ B", you may instead prove "not-B ⟹ not-A". They're equivalent.</li>
+      <li>Consequences worth noting: p | n² ⟺ p | n; and √p is irrational for every prime.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 10 ==================== -->
+<section class="chapter" id="ch10">
+  <span class="chapter-tag">Chapter 10 · Theorem 18</span>
+  <h2>The Fundamental Theorem of Arithmetic</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 18 (FTA)</span>
+    Every positive integer greater than 1 can be <strong>uniquely</strong> expressed as a product of primes.
+  </div>
+
+  <p>Examples: 12 = 2 · 2 · 3, and there is no other way (order aside). 100 = 2² · 5².
+     A prime like 17 counts as a "product" with one factor. Two promises again — <strong>existence</strong>
+     (a factorization exists) and <strong>uniqueness</strong> (only one) — and the proof takes them in turn.
+     It's called "Fundamental" for a reason: it means every integer has a fixed prime "fingerprint," and
+     tons of arguments (two of which you'll see below) work by comparing fingerprints.</p>
+
+  <h3>Part 1: existence, line by line</h3>
+  <p>Strategy: contradiction + Well-Ordering, a combo sometimes called the "minimal criminal" argument —
+     assume criminals (counterexamples) exist, catch the <em>smallest</em> one, and show even it can't exist.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">For the sake of contradiction, suppose that the result is not true, and define S = {n ∈ ℤ : n &gt; 1 and n cannot be written as a product of primes}.</div>
+      <div class="expl">Assume some number somewhere fails to factor into primes. Round up all the failures into a set S — the criminals.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This set is non-empty by assumption, and so by the Well-Ordering Principle, S has a least element, say k.</div>
+      <div class="expl">Third appearance of the WOP pattern! Criminals exist (that's the assumption) and they're positive integers, so there's a <em>smallest criminal</em>, k. Crucial consequence: every number between 2 and k − 1 is law-abiding — it factors into primes.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Now k cannot be prime (why?) and so necessarily there exist numbers 1 &lt; r, s &lt; k such that k = rs.</div>
+      <div class="expl">The "(why?)": if k were prime, then k all by itself is a product of primes (a one-factor product) — not a criminal. So k is composite: k = rs with both factors strictly between 1 and k.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since k is the minimal element of S, this means that both r and s can be written as products of primes, which in turn shows that k can also be written as a product of primes.</div>
+      <div class="expl">r and s are smaller than the smallest criminal, so they're innocent: each factors into primes. But then glue their factorizations together — that's a prime factorization of k = rs!</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This is a contradiction, and so S must be empty. That is, every positive integer greater than 1 is a product of primes.</div>
+      <div class="expl">k was supposed to be a criminal, yet we just factored it. Contradiction — so there were never any criminals at all. Existence proved.</div>
+    </div>
+  </div>
+
+  <h3>Part 2: uniqueness, line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">For the sake of contradiction, assume that there exists some integer n &gt; 1 which can be expressed with two different prime factorizations, say n = p₁⋯p<sub>k</sub> = q₁⋯q<sub>m</sub>.</div>
+      <div class="expl">Two-answers trick (remember the Division Algorithm's uniqueness?): suppose some n factors in two ways — a list of p's and a list of q's, possibly with repeats, possibly different lengths.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since p₁ | n, it must also be the case that p₁ | q₁⋯q<sub>m</sub>. Since p₁ is a prime, by Theorem 13 we must have p₁ | q<sub>j</sub> for some j. By reordering if necessary, let this be q₁.</div>
+      <div class="expl">Here's why Chapter 9 mattered: p₁ divides the q-product, and a <em>prime</em> dividing a product must divide one of the factors (the many-factor version the handout mentioned). Shuffle the q's so that factor is listed first.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since q₁ is also prime, the only way p₁ | q₁ is if p₁ = q₁.</div>
+      <div class="expl">A prime q₁ has only two positive divisors, 1 and itself; p₁ isn't 1 (it's prime). So p₁ = q₁ — the two lists share their first element.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Cancelling p₁ and q₁ thus gives p₂p₃⋯p<sub>k</sub> = q₂q₃⋯q<sub>m</sub>. We repeat the same argument above, deducing that p₂ = q₂, p₃ = q₃, and generally pᵢ = qᵢ. Hence k = m and, up to reordering the factors, the prime decomposition is unique. □</div>
+      <div class="expl">Divide both sides by the shared prime and repeat: match, cancel, match, cancel… Neither side can run out before the other (a leftover product of primes can't equal the empty product 1). So the lists have the same length and identical members. One factorization only. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>FTA: <em>every integer &gt; 1 factors into primes in exactly one way (up to order).</em></li>
+      <li>Existence proof pattern — name it in your notes: <em>"minimal criminal": assume failures exist → WOP grabs the smallest → its pieces are smaller, hence fine → contradiction.</em></li>
+      <li>Uniqueness hinges on Theorem 13 (prime dividing a product divides a factor) + match-and-cancel.</li>
+      <li>Mental model: every n &gt; 1 has a unique prime "fingerprint," e.g. 360 = 2³ · 3² · 5.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 11 ==================== -->
+<section class="chapter" id="ch11">
+  <span class="chapter-tag">Chapter 11 · Example 19</span>
+  <h2>FTA in action: log₃₆(105) is irrational</h2>
+
+  <p>A showpiece application: comparing prime fingerprints settles a question about logarithms.
+     Recall log₃₆(105) is "the power you must raise 36 to, to get 105," and <em>rational</em> means
+     "writable as a fraction p/q of integers."</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">For the sake of contradiction, assume log₃₆(105) = p/q where gcd(p, q) = 1.</div>
+      <div class="expl">Suppose it <em>were</em> a fraction, fully reduced. (Contradiction proofs of irrationality always start this way.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">By definition of the logarithm, 36^(p/q) = 105, or equivalently 36^p = 105^q.</div>
+      <div class="expl">Unwind the log into exponents, then raise both sides to the q-th power to clear the fraction out of the exponent. Now it's a pure whole-number equation — FTA territory.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Factoring 36 and 105 into primes gives (2² · 3²)^p = (3 · 5 · 7)^q ⟹ 2^{2p} 3^{2p} = 3^q 5^q 7^q.</div>
+      <div class="expl">Compute both fingerprints: 36 = 2²·3², 105 = 3·5·7, then push the exponents through. The left side uses only primes 2 and 3; the right uses 3, 5, and 7.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">By the Fundamental Theorem of Arithmetic, it must be the case that 2p = 0, 2p = q, and q = 0, for which the only solution is p = q = 0.</div>
+      <div class="expl">The same number can't have two different fingerprints — so the exponent of <em>each prime</em> must match across the equation. Prime 2: appears 2p times on the left, 0 times on the right ⟹ 2p = 0. Prime 3: 2p = q. Primes 5 and 7: 0 = q. Everything collapses to p = q = 0.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">However, the number 0/0 is not rational, so this is a contradiction. ■</div>
+      <div class="expl">Our supposed fraction p/q turned out to be 0/0 — not a number at all (fractions need q ≠ 0). The assumption self-destructed, so log₃₆(105) is irrational. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Technique: <em>fingerprint matching</em> — if two prime-power products are equal, the exponent of every prime must agree on both sides. (This is what FTA's uniqueness buys you.)</li>
+      <li>Template for "log is irrational" problems: assume = p/q → convert to base^p = value^q → factor both into primes → match exponents → contradiction.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 12 ==================== -->
+<section class="chapter" id="ch12">
+  <span class="chapter-tag">Chapter 12 · Theorem 20</span>
+  <h2>Euclid's proof that primes never run out</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 20</span>
+    There are infinitely many prime numbers.
+  </div>
+
+  <p>This proof is over two millennia old and is still routinely called one of the most beautiful in all
+     of mathematics. The idea in one sentence: <em>if you claim to have the complete list of primes, I can
+     use your own list to cook up a number your list can't handle.</em></p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">For the sake of contradiction, suppose there are only finitely many prime numbers and enumerate them all as P = {p₁, p₂, …, p<sub>n</sub>}.</div>
+      <div class="expl">Suppose primes DO run out. Then the complete roster fits in a finite list: p₁ through p<sub>n</sub>, every prime in existence, no exceptions. (That "no exceptions" is what we'll exploit.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Define x = p₁p₂⋯p<sub>n</sub> + 1.</div>
+      <div class="expl">The famous move: multiply <em>every</em> prime on the roster together, then add 1. E.g. if the roster were {2, 3, 5}, x = 31. The "+1" is engineered so x leaves remainder 1 when divided by any roster prime.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since x is larger than any of the elements of P, it cannot be prime itself. We claim that x cannot be written as a product of primes, which would contradict the Fundamental Theorem of Arithmetic.</div>
+      <div class="expl">x is bigger than every prime on the (complete!) roster, so x isn't prime. But FTA says every integer &gt; 1 — including x — must factor into primes. We'll show x can't, and that's the looming contradiction.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">If x were written as a product of primes, then for some fixed prime p<sub>k</sub> we must have p<sub>k</sub> | x. But then p<sub>k</sub> | (p₁p₂⋯p<sub>n</sub> + 1) and p<sub>k</sub> | p₁p₂⋯p<sub>n</sub>, so it must be the case that p<sub>k</sub> | 1.</div>
+      <div class="expl">Any prime factorization of x would feature some roster prime p<sub>k</sub> (the roster has ALL primes). So p<sub>k</sub> divides x. But p<sub>k</sub> also divides the product-of-everything (it's one of the factors). Dividing both x and x − 1's product part… by Proposition 3(iii), p<sub>k</sub> divides the difference: x − p₁⋯p<sub>n</sub> = 1.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This is clearly not possible, so x cannot be written as a product of primes, which yields our contradiction. We conclude that there are infinitely many primes. □</div>
+      <div class="expl">No prime divides 1 (primes are ≥ 2, and divisors of 1 have size ≤ 1). So x has no prime factorization — but FTA guarantees one. The whole edifice collapses, and the only faulty brick was "finitely many primes." Hence: infinitely many. ∎</div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <span class="label">Common misconception, worth killing now</span>
+    The proof does <em>not</em> say "p₁p₂⋯p<sub>n</sub> + 1 is always prime." It says that <em>under the false
+    assumption</em> that the roster was complete, x has no prime factor — absurd. In reality
+    2·3·5·7·11·13 + 1 = 30031 = 59 × 509 is not prime; the point is its prime factors (59, 509) are
+    new — off any list you started with.
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 20: <em>there are infinitely many primes.</em></li>
+      <li>Proof sketch: assume a complete finite list → form x = (product of all) + 1 → any prime factor of x would divide both x and x − 1, hence divide 1 — impossible → contradiction.</li>
+      <li>Warning note to self: "product-plus-one is NOT always prime; its prime factors are merely NEW."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 13 ==================== -->
+<section class="chapter" id="ch13">
+  <span class="chapter-tag">Chapter 13 · End-of-unit problems</span>
+  <h2>The handout's exercise set (with hidden solutions)</h2>
+
+  <h3>Problem 1: four LDEs, full treatment</h3>
+  <p>For each equation find (i) one solution, (ii) all solutions, (iii) all non-negative solutions if any.
+     Do them by hand; the Chapter 14 playground checks all three parts.</p>
+  <details>
+    <summary>Reveal (a) 221x + 143y = 13</summary>
+    <p>Euclid: 221 = 143·1 + 78; 143 = 78·1 + 65; 78 = 65·1 + 13; 65 = 13·5 + 0. So gcd = 13, and 13 | 13 ✓.
+       Back-substitute: 13 = 78 − 65 = 78 − (143 − 78) = 78(2) + 143(−1) = (221 − 143)(2) + 143(−1) = 221(2) + 143(−3).
+       (i) (x, y) = (2, −3). (ii) x = 2 + 11n, y = −3 − 17n (slides: 143/13 = 11, 221/13 = 17).
+       (iii) x ≥ 0 needs n ≥ 0; y ≥ 0 needs n ≤ −3/17, i.e. n ≤ −1. No overlap — none exist.</p>
+  </details>
+  <details>
+    <summary>Reveal (b) 286x + 121y = 33</summary>
+    <p>Euclid: 286 = 121·2 + 44; 121 = 44·2 + 33; 44 = 33·1 + 11; 33 = 11·3 + 0. gcd = 11; 33 = 11·3 ✓.
+       Back-substitute to 11: 11 = 44 − 33 = 44 − (121 − 44·2) = 44(3) − 121 = (286 − 121·2)(3) − 121 = 286(3) + 121(−7).
+       Scale by 3: (i) (9, −21). (ii) x = 9 + 11n, y = −21 − 26n (121/11 = 11, 286/11 = 26).
+       (iii) x ≥ 0: n ≥ 0; y ≥ 0: n ≤ −1. None.</p>
+  </details>
+  <details>
+    <summary>Reveal (c) 1700x + 867y = 17</summary>
+    <p>Euclid: 1700 = 867·1 + 833; 867 = 833·1 + 34; 833 = 34·24 + 17; 34 = 17·2 + 0. gcd = 17 ✓ (17 | 17).
+       Back: 17 = 833 − 34(24) = 833 − (867 − 833)(24) = 833(25) + 867(−24) = (1700 − 867)(25) + 867(−24) = 1700(25) + 867(−49).
+       (i) (25, −49). (ii) x = 25 + 51n, y = −49 − 100n (867/17 = 51, 1700/17 = 100).
+       (iii) x ≥ 0: n ≥ 0; y ≥ 0: n ≤ −1. None.</p>
+  </details>
+  <details>
+    <summary>Reveal (d) 1232x + 553y = 63</summary>
+    <p>Euclid: 1232 = 553·2 + 126; 553 = 126·4 + 49; 126 = 49·2 + 28; 49 = 28·1 + 21; 28 = 21·1 + 7; 21 = 7·3 + 0.
+       gcd = 7; 63 = 7·9 ✓. Back-substitution gives 1232(22) + 553(−49) = 7 (check: 27104 − 27097 = 7 ✓).
+       Scale by 9: (i) (198, −441). (ii) x = 198 + 79n, y = −441 − 176n (553/7 = 79, 1232/7 = 176).
+       (iii) x ≥ 0: n ≥ −198/79 ≈ −2.5, so n ≥ −2; y ≥ 0: n ≤ −441/176 ≈ −2.5, so n ≤ −3. No overlap — none.</p>
+  </details>
+
+  <h3>Problem 2: how many zeros end 100!&nbsp;?</h3>
+  <p>(100! = 100 · 99 · 98 ⋯ 2 · 1.) Hint: a trailing zero is a factor of 10 = 2 · 5; count prime factors using the FTA fingerprint idea.</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Each trailing zero needs one 2 and one 5 in the fingerprint. Factors of 2 are plentiful, so 5s are
+       the bottleneck. Count 5s among 1…100: multiples of 5 contribute one each (20 of them); multiples of
+       25 contribute a second (4 of them: 25, 50, 75, 100). Total 20 + 4 = <strong>24 zeros</strong>.</p>
+  </details>
+
+  <h3>Problem 3: divisors via fingerprints</h3>
+  <p>(a) Show b | a iff b's prime exponents are ≤ a's (write a = p₁^{a₁}⋯p<sub>n</sub>^{a<sub>n</sub>}).
+     (b) Show gcd(a, b) = p₁^{min(a₁,b₁)}⋯p<sub>n</sub>^{min(a<sub>n</sub>,b<sub>n</sub>)}.
+     (c) Compute gcd(656100, 1728).</p>
+  <details>
+    <summary>Reveal solutions</summary>
+    <p><strong>(a)</strong> (⇐) If every exponent dᵢ ≤ aᵢ, then a = b · (p₁^{a₁−d₁}⋯p<sub>n</sub>^{a<sub>n</sub>−d<sub>n</sub>}), so b | a.
+       (⇒) If a = bk, then b's fingerprint sits inside a's: writing k's factorization and multiplying,
+       uniqueness (FTA) forces exponent of pᵢ in b plus exponent in k to equal aᵢ, so b's exponent ≤ aᵢ. ∎</p>
+    <p><strong>(b)</strong> By (a), d divides both a and b iff each exponent of d is ≤ aᵢ AND ≤ bᵢ, i.e. ≤ min(aᵢ, bᵢ).
+       The biggest such d takes every exponent equal to the min. ∎</p>
+    <p><strong>(c)</strong> 656100 = 9⁴ · 10² = 3⁸ · 2² · 5², and 1728 = 12³ = 2⁶ · 3³. Mins: 2^min(2,6) · 3^min(8,3) · 5^min(2,0)
+       = 2² · 3³ · 5⁰ = 4 · 27 = <strong>108</strong>.</p>
+  </details>
+
+  <h3>Problem 4: primes of the form 4k + 3</h3>
+  <p>(a) Imitate Euclid to show there are infinitely many primes of the form 4k + 3.
+     (b) Show the same trick fails for the form 4k + 1.</p>
+  <details>
+    <summary>Reveal hints and sketch</summary>
+    <p><strong>(a)</strong> Suppose p₁, …, p<sub>n</sub> were all of them and set x = 4p₁⋯p<sub>n</sub> − 1 (which is of form 4k + 3).
+       Odd primes are of form 4k + 1 or 4k + 3, and a product of only-(4k+1) numbers is again 4k + 1
+       (multiply two of them and check mod 4). Since x is of form 4k + 3, some prime factor of x must be
+       of form 4k + 3 — but no listed pᵢ divides x (each would then divide 1... precisely: pᵢ | 4p₁⋯p<sub>n</sub>
+       and pᵢ | x forces pᵢ | 1). A new 4k + 3 prime exists. Contradiction. ∎</p>
+    <p><strong>(b)</strong> The step that breaks: a number of form 4k + 1 can factor entirely into 4k + 3 primes
+       (e.g. 9 = 3 · 3, and 21 = 3 · 7 is 4·5+1 with both factors 4k+3). So "x is 4k+1 ⟹ it has a 4k+1
+       prime factor" is false, and the argument can't conclude. (Infinitely many 4k + 1 primes DO exist,
+       but proving it needs different tools.)</p>
+  </details>
+
+  <h3>Problem 5: counting divisors</h3>
+  <p>(a) How many positive divisors does 360 have? (b) In general, for n = p₁^{d₁}⋯p<sub>k</sub>^{d<sub>k</sub>}?
+     (c) What condition on the exponents makes n a perfect square?</p>
+  <details>
+    <summary>Reveal solutions</summary>
+    <p><strong>(a)</strong> 360 = 2³ · 3² · 5. By Problem 3(a), a divisor picks an exponent for 2 from {0,1,2,3}
+       (4 ways), for 3 from {0,1,2} (3 ways), for 5 from {0,1} (2 ways): 4 · 3 · 2 = <strong>24 divisors</strong>.</p>
+    <p><strong>(b)</strong> Same logic: <strong>(d₁ + 1)(d₂ + 1)⋯(d<sub>k</sub> + 1)</strong>.</p>
+    <p><strong>(c)</strong> n = a² exactly when <strong>every exponent dᵢ is even</strong> (then a takes half of each exponent;
+       conversely squaring doubles exponents, and doubles are even by FTA-uniqueness).</p>
+  </details>
+</section>
+
+<!-- ==================== CHAPTER 14 ==================== -->
+<section class="chapter" id="ch14">
+  <span class="chapter-tag">Chapter 14 · Practice machine</span>
+  <h2>Playground: the Diophantine solver</h2>
+  <p>Enter a, b, and the target c for the equation ax + by = c. The tool runs the whole Chapter 4–7
+     pipeline: Euclid, solvability check, back-substitution, scaling, the general solution, and a scan
+     for non-negative solutions. Work problems by hand first, then verify.</p>
+
+  <div class="calc">
+    <h3>Solve ax + by = c in integers</h3>
+    <label for="inA">a =</label><input id="inA" type="number" min="1" value="504">
+    <label for="inB">b =</label><input id="inB" type="number" min="1" value="1155">
+    <label for="inC">c =</label><input id="inC" type="number" value="42">
+    <button onclick="runDio()">Solve it</button>
+    <div class="calc-out" id="dioOut"></div>
+  </div>
+</section>
+
+<div class="pager">
+  <a href="unit1.html">← Unit 1: The Euclidean Algorithm</a>
+  <a href="unit3.html">Unit 3: Modular Arithmetic →</a>
+</div>
+
+</main>
+
+<footer>Unit 2 of 3 · Number Theory From Zero</footer>
+
+<script>
+function runDio() {
+  const A = parseInt(document.getElementById('inA').value, 10);
+  const B = parseInt(document.getElementById('inB').value, 10);
+  const C = parseInt(document.getElementById('inC').value, 10);
+  const out = document.getElementById('dioOut');
+  out.classList.add('show');
+
+  if (!Number.isFinite(A) || !Number.isFinite(B) || !Number.isFinite(C) || A < 1 || B < 1) {
+    out.innerHTML = 'Please enter positive whole numbers for a and b, and a whole number for c.';
+    return;
+  }
+
+  // Euclid on (larger, smaller)
+  const a = Math.max(A, B), b = Math.min(A, B);
+  const lines = [];
+  let x = a, y = b;
+  while (y !== 0) {
+    const q = Math.floor(x / y), r = x - q * y;
+    lines.push({ big: x, small: y, q: q, r: r });
+    x = y; y = r;
+  }
+  const g = x;
+
+  let html = '<span class="head">Step 1 — Euclidean Algorithm on (' + a + ', ' + b + '):</span>\n';
+  lines.forEach(function (L) {
+    html += '  ' + L.big + ' = ' + L.small + ' · ' + L.q + ' + ' + L.r + (L.r === 0 ? '   ← stop' : '') + '\n';
+  });
+  html += '<span class="good">gcd(' + a + ', ' + b + ') = ' + g + '</span>\n';
+
+  html += '\n<span class="head">Step 2 — solvability check (Theorem 4): does ' + g + ' divide ' + C + '?</span>\n';
+  if (C % g !== 0) {
+    html += '  ' + C + ' ÷ ' + g + ' is not a whole number.\n';
+    html += '\n<span class="bad">NO integer solutions exist: gcd(' + A + ', ' + B + ') = ' + g + ' does not divide ' + C + '.</span>';
+    out.innerHTML = html;
+    return;
+  }
+  const k = C / g;
+  html += '  Yes: ' + C + ' = ' + g + ' · ' + k + '  ✓ — solutions exist. We will scale the Bézout identity by ' + k + '.\n';
+
+  // Bézout for (a, b) with a = larger
+  let mBig, mSmall;
+  if (lines.length === 1) {
+    mBig = 0; mSmall = 1;
+    html += '\n<span class="head">Step 3 — Bézout identity:</span>\n  ' + b + ' divides ' + a + ' exactly, so ' + a + ' · (0) + ' + b + ' · (1) = ' + g + '\n';
+  } else {
+    let i = lines.length - 2;
+    let coefBig = 1, coefSmall = -lines[i].q;
+    html += '\n<span class="head">Step 3 — back-substitute to reach the gcd:</span>\n';
+    html += '  ' + g + ' = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')\n';
+    while (i > 0) {
+      i--;
+      const q = lines[i].q;
+      const nb = coefSmall, ns = coefBig - coefSmall * q;
+      coefBig = nb; coefSmall = ns;
+      html += '  ' + g + ' = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')' +
+              '   ← substituted ' + lines[i].r + ' = ' + lines[i].big + ' − ' + lines[i].small + ' · ' + q + '\n';
+    }
+    mBig = coefBig; mSmall = coefSmall;
+  }
+
+  // Map to user's (A, B) order.
+  let x0, y0;
+  if (A >= B) { x0 = mBig * k; y0 = mSmall * k; } else { x0 = mSmall * k; y0 = mBig * k; }
+
+  html += '\n<span class="head">Step 4 — scale by ' + k + ' to hit the target ' + C + ':</span>\n';
+  html += '  ' + A + ' · (' + x0 + ') + ' + B + ' · (' + y0 + ') = ' + (A * x0 + B * y0) +
+          (A * x0 + B * y0 === C ? '  ✓' : '  ✗') + '\n';
+  html += '<span class="good">Particular solution: x = ' + x0 + ', y = ' + y0 + '</span>\n';
+
+  const sx = B / g, sy = A / g;
+  html += '\n<span class="head">Step 5 — general solution (Proposition 8):</span>\n';
+  html += '  x = ' + x0 + ' + ' + sx + 'n,   y = ' + y0 + ' − ' + sy + 'n,   for every integer n\n';
+
+  html += '\n<span class="head">Step 6 — non-negative solutions:</span>\n';
+  // x0 + sx n >= 0  =>  n >= -x0/sx ;  y0 - sy n >= 0  =>  n <= y0/sy
+  const nMin = Math.ceil(-x0 / sx), nMax = Math.floor(y0 / sy);
+  html += '  need n ≥ ' + (-x0) + '/' + sx + ' (n ≥ ' + nMin + ') and n ≤ ' + y0 + '/' + sy + ' (n ≤ ' + nMax + ')\n';
+  if (nMin > nMax) {
+    html += '  <span class="bad">No integers in that window — no non-negative solutions.</span>';
+  } else {
+    const shown = [];
+    for (let n = nMin; n <= nMax && shown.length < 10; n++) {
+      shown.push('(x, y) = (' + (x0 + sx * n) + ', ' + (y0 - sy * n) + ')  [n = ' + n + ']');
+    }
+    html += '<span class="good">  ' + shown.join('\n  ') + '</span>';
+    if (nMax - nMin + 1 > 10) html += '\n  … and ' + (nMax - nMin + 1 - 10) + ' more.';
+  }
+
+  out.innerHTML = html;
+}
+</script>
+
+</body>
+</html>

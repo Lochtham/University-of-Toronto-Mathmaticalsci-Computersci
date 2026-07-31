@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 1 · The Euclidean Algorithm — Number Theory From Zero</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">Unit 1 · from the handout "Number Theory I"</div>
+  <h1>The Euclidean Algorithm</h1>
+  <p>Divisibility, the Well-Ordering Principle, the Division Algorithm, GCDs,
+     the Euclidean Algorithm, and Bézout's Identity — every definition, theorem,
+     and proof from the handout, translated line by line.</p>
+</header>
+
+<nav class="toc">
+  <a class="home" href="index.html">Home</a>
+  <a href="#ch0">0 Remainders</a>
+  <a href="#ch1">1 Divisibility</a>
+  <a href="#ch2">2 Five rules</a>
+  <a href="#ch3">3 Well-Ordering</a>
+  <a href="#ch4">4 Division Alg.</a>
+  <a href="#ch5">5 Example 6</a>
+  <a href="#ch6">6 GCD</a>
+  <a href="#ch7">7 Big Trick</a>
+  <a href="#ch8">8 Example 11</a>
+  <a href="#ch9">9 Theorem 13</a>
+  <a href="#ch10">10 Bézout</a>
+  <a href="#ch11">11 Corollaries</a>
+  <a href="#ch12">12 Exercise 18</a>
+  <a href="#ch13">13 Example 19</a>
+  <a href="#ch14">14 Exercise 20</a>
+  <a href="#ch15">15 Problems</a>
+  <a href="#ch16">16 Playground</a>
+</nav>
+
+<main>
+
+<!-- ==================== CHAPTER 0 ==================== -->
+<section class="chapter" id="ch0">
+  <span class="chapter-tag">Chapter 0 · Warming up</span>
+  <h2>Division with remainder (the grade-school version)</h2>
+
+  <p>Everything in this unit is built out of one skill you already have:
+     <strong>dividing one whole number by another and keeping track of what's left over.</strong> Watch:</p>
+
+  <div class="mathblock">
+    <div class="row">17 ÷ 5 = 3 remainder 2 &nbsp;&nbsp;&nbsp;which we write as&nbsp;&nbsp;&nbsp; <strong>17 = 5 · 3 + 2</strong></div>
+  </div>
+
+  <p>Read it out loud: <em>"17 equals 5 times 3, plus 2 left over."</em> In general:</p>
+
+  <div class="mathblock">
+    <div class="row"><span class="math">a</span> = <span class="math">b</span> · <span class="hl-q">q</span> + <span class="hl-r">r</span></div>
+  </div>
+
+  <table class="steps">
+    <tr><th>Symbol</th><th>Name</th><th>In the example 17 = 5 · 3 + 2</th></tr>
+    <tr><td class="eq"><span class="math">a</span></td><td>the number being divided</td><td>17</td></tr>
+    <tr><td class="eq"><span class="math">b</span></td><td>the number we divide by</td><td>5</td></tr>
+    <tr><td class="eq"><span class="hl-q">q</span></td><td>the <strong>quotient</strong> — how many whole times b fits into a</td><td>3 (shown red in this course)</td></tr>
+    <tr><td class="eq"><span class="hl-r">r</span></td><td>the <strong>remainder</strong> — what's left over</td><td>2 (shown blue in this course)</td></tr>
+  </table>
+
+  <div class="keyidea">
+    <span class="label">Key rule to remember</span>
+    The remainder is always <strong>at least 0 and strictly smaller than the number you divided by</strong>:
+    0 ≤ <span class="hl-r">r</span> &lt; <span class="math">b</span>. Divide by 5 and the remainder can only be
+    0, 1, 2, 3, or 4. This tiny fact is the engine of the whole unit.
+  </div>
+
+  <p>Later (Chapter 4) we'll actually <em>prove</em> this always works — that will be your first real proof.
+     One more piece of notation before we start: the symbol <strong>ℤ</strong> stands for the set of all
+     <strong>integers</strong> (whole numbers, including negatives and zero): … −2, −1, 0, 1, 2 … .
+     Writing "a ∈ ℤ" just means "a is an integer" — the "∈" reads as "is a member of."
+     You'll also meet <strong>ℤ⁺</strong> (just the positive integers 1, 2, 3, …) and
+     <strong>ℕ₀</strong> (the non-negative ones: 0, 1, 2, 3, …).</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Division with remainder: <em>a = bq + r</em> where q = quotient, r = remainder, and <em>0 ≤ r &lt; b</em>.</li>
+      <li>Symbols: ℤ = all integers; ℤ⁺ = positive integers; ℕ₀ = 0, 1, 2, …; "∈" means "is a member of."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 1 ==================== -->
+<section class="chapter" id="ch1">
+  <span class="chapter-tag">Chapter 1 · Definition 1</span>
+  <h2>Divisibility: the most important definition in the unit</h2>
+
+  <p>The handout opens with this definition, and <em>every single thing afterward</em> is built on it.
+     Here it is, exactly as written:</p>
+
+  <div class="keyidea">
+    <span class="label">Definition 1 (divisibility)</span>
+    If a, b ∈ ℤ, we say that <strong>a is divisible by b</strong> (or <strong>b divides a</strong>) if there exists
+    some k ∈ ℤ such that <strong>a = bk</strong>. We write <strong>b | a</strong> to indicate that b divides a.
+  </div>
+
+  <p>Let's decode it piece by piece:</p>
+  <ul>
+    <li><strong>"there exists some k ∈ ℤ"</strong> — you can find at least one whole number k that makes the
+        equation work. You don't need to say which one in the definition; it just has to exist.</li>
+    <li><strong>"a = bk"</strong> — a is b times a whole number. No fractions, no leftovers.</li>
+    <li><strong>"b | a"</strong> — a vertical bar, read <em>"b divides a."</em> Careful: this is a
+        <em>statement</em> (true or false), not a calculation. The slashed version <strong>b ∤ a</strong> means
+        "b does not divide a."</li>
+  </ul>
+
+  <p>Examples from the handout: 4 | 12 is true because 12 = 4 · 3 (here k = 3).
+     But 5 ∤ 12, because no whole number k satisfies 12 = 5k (k = 2 gives 10, k = 3 gives 15 — we skip right past 12).</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    "b | a" means <em>b fits into a a whole number of times, with nothing left over</em>.
+    Equivalent phrasings you'll hear: "b is a divisor of a," "b is a factor of a," "a is a multiple of b."
+    All identical in meaning.
+  </div>
+
+  <h3>Your first taste of an abstract statement</h3>
+  <p>The handout claims: <span class="math">k | (k² + k)</span> for any integer k. Why?
+     Factor it: k² + k = k(k + 1). So k² + k literally <em>is</em> k times a whole number (namely k + 1) —
+     which is exactly what "k divides it" means. Notice the workflow: <strong>to prove "b | a",
+     exhibit the k</strong>. That one move powers most proofs in this chapter.</p>
+
+  <h3>Exercise 2: divisibility and zero</h3>
+  <p><em>For what values of n is it the case that n | 0? For what values of n is it the case that 0 | n?</em>
+     Try answering straight from Definition 1 (find the k!), then check yourself.</p>
+  <details>
+    <summary>Reveal the answers</summary>
+    <p><strong>n | 0 is true for every integer n.</strong> We need 0 = n · k for some integer k — take k = 0.
+       Works for any n, even n = 0. Slogan worth memorizing: <em>everything divides 0</em>.</p>
+    <p><strong>0 | n is true only for n = 0.</strong> We need n = 0 · k = 0. So the only number 0 divides is 0 itself.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Definition 1: <em>b | a ("b divides a") means a = bk for some integer k.</em> Write "∃k ∈ ℤ" if you like shorthand — "∃" means "there exists."</li>
+      <li>To <em>prove</em> b | a: find/exhibit the k. To <em>use</em> a known "b | a": introduce a letter, "write a = bk."</li>
+      <li>Facts: every n divides 0; only 0 divides 0... careful — only 0 is divisible <em>by</em> 0.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 2 ==================== -->
+<section class="chapter" id="ch2">
+  <span class="chapter-tag">Chapter 2 · Proposition 3</span>
+  <h2>The five basic rules of divisibility (and your first proofs)</h2>
+
+  <p>A <strong>proposition</strong> is a proven fact — smaller than a "theorem," bigger than a remark.
+     Proposition 3 collects five rules you'll use constantly. Suppose a, b, c are integers:</p>
+
+  <div class="keyidea">
+    <span class="label">Proposition 3</span>
+    <ol style="margin:6px 0 2px">
+      <li>If a | b and b | c, then a | c. <span class="arrownote">(divisibility chains)</span></li>
+      <li>If a | b and a | c, then for any m, n ∈ ℤ, a | (mb + nc). <span class="arrownote">(the combo rule — the star of the show)</span></li>
+      <li>If a | b and a | (b + c), then a | c.</li>
+      <li>If a | b and b | a, then a = ±b.</li>
+      <li>If b is non-zero and a | b, then |a| ≤ |b|. <span class="arrownote">(divisors can't outgrow what they divide)</span></li>
+    </ol>
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English versions</span>
+    (i) If a fits into b and b fits into c, then a fits into c.
+    (ii) If a fits into two numbers, it fits into <em>any mix</em> of them — any multiple of one plus any multiple of the other.
+    (iii) If a fits into b and into the total b + c, it must fit into the other part c.
+    (iv) Two numbers that fit into each other are equal, up to sign.
+    (v) A divisor of a nonzero number is no bigger than that number (ignoring signs — that's what the |·| bars, "absolute value," do).
+  </div>
+
+  <h3>Proof of (i), line by line</h3>
+  <p>The handout proves (i) and (ii) for you. Here is (i) decoded — your first-ever full proof.
+     Remember the two moves from Chapter 1: <em>use</em> a divisibility by naming its k, and
+     <em>prove</em> a divisibility by exhibiting a k.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Given that a | b and b | c, we know there exist m, n ∈ ℤ such that b = ma and c = nb.</div>
+      <div class="expl">Unpack both assumptions using Definition 1. "a | b" hands us a whole number m with b = ma; "b | c" hands us n with c = nb. (The letters m, n are arbitrary names — the point is these numbers exist.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus c = nb = n(ma) = ka where k = nm is an integer.</div>
+      <div class="expl">Substitute the first equation into the second: since b = ma, replace b inside c = nb. Regroup the parentheses: n(ma) = (nm)a. Now c is (whole number) × a. Give that whole number a name: k = nm.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus a | c as required.</div>
+      <div class="expl">We exhibited a k with c = ka — which is <em>exactly</em> the definition of "a divides c." Done. Notice the proof is just: unpack the definitions, do one line of algebra, repack the definition.</div>
+    </div>
+  </div>
+
+  <h3>Proof of (ii), line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Since a | b and a | c, let k₁, k₂ ∈ ℤ such that b = k₁a and c = k₂a.</div>
+      <div class="expl">Same opening move: unpack both assumptions. Subscripts k₁, k₂ are just two different names (we can't call them both k — they may be different numbers).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Suppose that m, n ∈ ℤ are given arbitrarily…</div>
+      <div class="expl">"Arbitrarily" is a proof keyword: we make <em>no assumptions</em> about m and n, so whatever we conclude will hold for every possible m and n at once. That's how you prove a "for any m, n…" statement.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">…from which it follows that mb + nc = m(k₁a) + n(k₂a) = (mk₁ + nk₂)a = k̂a, where k̂ = mk₁ + nk₂ is an integer.</div>
+      <div class="expl">Substitute b = k₁a and c = k₂a, then factor the a out of both terms. The stuff in front, mk₁ + nk₂, is built from whole numbers by multiplying and adding — so it's a whole number. Name it k̂ ("k-hat" — the hat means nothing, it's just another name).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus a | (mb + nc) as required.</div>
+      <div class="expl">We wrote mb + nc as a × (whole number). Definition satisfied, proof over.</div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <span class="label">Why (ii) is the star</span>
+    Rule (ii) says divisibility survives "mixing": if 7 divides both 616 and 427, then 7 divides
+    3·616 − 2·427, or 616 − 427, or any combination whatsoever. This single rule is the working part
+    of Proposition 10, Bézout's Identity, and half of Unit 2. When in doubt in an exercise, try rule (ii).
+  </div>
+
+  <h3>Exercise 4: prove (iii), (iv), (v) yourself</h3>
+  <p>Each is a few lines using the same unpack–algebra–repack rhythm. Genuinely try before revealing.</p>
+
+  <details>
+    <summary>Reveal a proof of (iii): if a | b and a | (b + c), then a | c</summary>
+    <p>Unpack: b = k₁a and b + c = k₂a for some integers k₁, k₂.
+       Isolate c: c = (b + c) − b = k₂a − k₁a = (k₂ − k₁)a.
+       Since k₂ − k₁ is an integer, a | c. ∎
+       <span class="arrownote">(Shortcut: c = 1·(b+c) + (−1)·b, so rule (ii) gives it instantly.)</span></p>
+  </details>
+  <details>
+    <summary>Reveal a proof of (iv): if a | b and b | a, then a = ±b</summary>
+    <p>Unpack: b = ma and a = nb. Substitute the first into the second: a = n(ma) = (nm)a, so
+       a(1 − nm) = 0. Two cases. If a = 0, then b = m·0 = 0 too, so a = b (and ±b). If a ≠ 0, we can
+       cancel it: nm = 1. The only integer pairs multiplying to 1 are (1, 1) and (−1, −1), so m = ±1,
+       giving b = ±a — i.e. a = ±b. ∎</p>
+  </details>
+  <details>
+    <summary>Reveal a proof of (v): if b ≠ 0 and a | b, then |a| ≤ |b|</summary>
+    <p>Unpack: b = ka. Since b ≠ 0, k can't be 0, so |k| ≥ 1 (a nonzero whole number is at least 1 in size).
+       Take absolute values: |b| = |k| · |a| ≥ 1 · |a| = |a|. ∎
+       <span class="arrownote">This rule is why the gcd hunt makes sense: divisors of a nonzero number can't exceed it, so a "greatest" one exists.</span></p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>All five rules of Proposition 3, numbered (i)–(v), as stated in the green box above.</li>
+      <li>Highlight rule (ii): <em>a | b and a | c ⟹ a | (mb + nc) for any integers m, n</em>. Add a note: "the combo rule — use this constantly."</li>
+      <li>The proof rhythm: <em>unpack the definition (name the k's) → one line of algebra → repack the definition.</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 3 ==================== -->
+<section class="chapter" id="ch3">
+  <span class="chapter-tag">Chapter 3 · An axiom</span>
+  <h2>The Well-Ordering Principle</h2>
+
+  <p>The handout is honest here: since the course doesn't build the number system from scratch,
+     one fact has to be accepted without proof. A fact accepted as a starting point is called an
+     <strong>axiom</strong>. Here is the one we need:</p>
+
+  <div class="keyidea">
+    <span class="label">The Well-Ordering Principle (WOP)</span>
+    Every non-empty subset of the positive integers has a <strong>least element</strong>.
+    More precisely: if S ⊆ ℤ⁺, then there exists m ∈ S such that m ≤ n for all n ∈ S.
+  </div>
+
+  <p>Decoding the formal sentence: "S ⊆ ℤ⁺" means S is a collection whose members are all positive
+     integers. "m ≤ n for all n ∈ S" means m is less-than-or-equal-to every member — i.e., m is the smallest.</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    Grab any bag of positive whole numbers — as long as the bag isn't empty, one of them is the smallest.
+    Sounds too obvious to bother stating? That's exactly what a good axiom feels like. Its power comes
+    from applying it to <em>cleverly chosen</em> bags, as you'll see twice in this unit.
+  </div>
+
+  <p>The handout adds two fine-print remarks worth understanding:</p>
+  <ul>
+    <li><strong>Works for ℕ₀ too:</strong> allowing 0 into the bag changes nothing.</li>
+    <li><strong>Fails for ℤ:</strong> the bag {−1, −2, −3, …} of all negative integers has no smallest
+        member — they go down forever. So "positive" (or at least "bounded below") really matters.</li>
+    <li>One more famous failure, for intuition: among positive <em>fractions</em>, the bag "all numbers
+        bigger than 0" has no smallest member (you can always halve). Whole numbers can't crowd
+        together like that — that's the essence of WOP.</li>
+  </ul>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>WOP: <em>every non-empty set of positive integers has a least element.</em> Label it "AXIOM."</li>
+      <li>Add: "true for ℕ₀; FALSE for ℤ (negatives descend forever)."</li>
+      <li>Usage pattern to remember: <em>build a clever non-empty set of positive integers → WOP hands you its minimum → work with that minimum.</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 4 ==================== -->
+<section class="chapter" id="ch4">
+  <span class="chapter-tag">Chapter 4 · Theorem 5</span>
+  <h2>The Division Algorithm — Chapter 0, now with a proof</h2>
+
+  <p>Chapter 0 asked you to believe that dividing with remainder always works and gives one answer.
+     Now we prove it. This is the first serious proof of the course, and it showcases the
+     Well-Ordering Principle in action.</p>
+
+  <div class="keyidea">
+    <span class="label">Theorem 5 (The Division Algorithm)</span>
+    If a, b ∈ ℤ with b &gt; 0, there exist <strong>unique</strong> q and r such that a = qb + r where 0 ≤ r &lt; b.
+  </div>
+
+  <p>Two separate promises hide in that sentence: <strong>existence</strong> (some valid q, r can be found)
+     and <strong>uniqueness</strong> (only one pair works). The proof handles them in that order.
+     Before the table, here's the strategy in one breath: <em>look at all the numbers you can reach from a
+     by hopping in steps of size b; the smallest non-negative one you can land on is the remainder.</em></p>
+
+  <h3>Part 1: existence, line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Define the set S = {a + kb : k ∈ ℤ}, which you should visualize as a number line where we start at a and make ticks every b-spaces.</div>
+      <div class="expl">S is the collection of all numbers reachable from a by adding or subtracting whole multiples of b: …, a − 2b, a − b, a, a + b, a + 2b, …. Picture a frog on a number line starting at a, hopping left or right in jumps of exactly b. S is every lily pad it can reach.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Note that at least one element of S is non-negative. Indeed, if a ≥ 0, then we're done. Alternatively, if a &lt; 0 then a − ab = (−a)(b − 1) ≥ 0.</div>
+      <div class="expl">We want to apply WOP, so we need S to contain numbers ≥ 0. Case 1: a itself is ≥ 0 — done, a ∈ S. Case 2: a is negative. Then pick the hop k = −a: the landing spot is a + (−a)b = a − ab, which factors as (−a)(b − 1). Both factors are ≥ 0 (−a is positive since a &lt; 0; and b − 1 ≥ 0 since b ≥ 1), so the product is ≥ 0. Either way, the frog can reach non-negative ground.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Hence if we define Ŝ = {x ∈ S : x ≥ 0}, this will be a non-empty subset of ℕ₀. By the Well-Ordering Principle, Ŝ has a least element which we'll call r.</div>
+      <div class="expl">Throw away the negative lily pads; call what's left Ŝ. We just showed Ŝ isn't empty, so WOP applies: there's a smallest reachable non-negative number. Name it r — yes, this will turn out to be <em>the remainder</em>. (Spot the pattern from Chapter 3: clever set → WOP → minimum.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Let q be the integer such that r = a − qb.</div>
+      <div class="expl">r is in S, so it's reachable: r = a + kb for some hop count k. Setting q = −k gives r = a − qb, i.e. a = qb + r. So q is just "how many hops it took," relabeled — it will be the quotient.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">That 0 ≤ r is immediate given that r ∈ Ŝ.</div>
+      <div class="expl">We built Ŝ to contain only numbers ≥ 0, and r lives there. Half of "0 ≤ r &lt; b" comes for free.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">If r ≥ b then 0 ≤ r − b = a − (q + 1)b ∈ Ŝ is an element of Ŝ which is smaller than r, which contradicts the minimality of r.</div>
+      <div class="expl">Now the other half, by contradiction: <em>suppose</em> the remainder were still ≥ b. Then hop once more! r − b is still ≥ 0, is still reachable (it equals a − (q+1)b), so it's in Ŝ — but it's smaller than r. Impossible: r was chosen as the smallest member of Ŝ. So our supposition was wrong: r &lt; b. Existence proved. <span class="arrownote">(Intuition: if your "remainder" is still at least b, you haven't finished dividing.)</span></div>
+    </div>
+  </div>
+
+  <h3>Part 2: uniqueness, line by line</h3>
+  <p>Standard strategy for every uniqueness proof you'll ever meet: <em>assume there are two answers,
+     and force them to be equal.</em></p>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Suppose that r̃ and q̃ are another set of integers such that 0 ≤ r̃ &lt; b and a = bq + r = bq̃ + r̃.</div>
+      <div class="expl">Pretend a second valid pair exists (the tildes ~ just mean "the other one"). Both pairs must satisfy the same two conditions: correct equation, remainder in range.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">For the sake of contradiction, suppose that r ≠ r̃ and that r &gt; r̃, from which it follows that 0 ≤ r − r̃ &lt; b.</div>
+      <div class="expl">Suppose the remainders differ; one is bigger — say r (if not, swap the names). Then the gap r − r̃ is positive, and it's less than b because both remainders live inside the window [0, b).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Additionally, we can deduce that b(q̃ − q) = r − r̃, in which case b | (r − r̃) and thus b ≤ r − r̃ from Proposition 3(v).</div>
+      <div class="expl">Set the two expressions for a equal: bq + r = bq̃ + r̃, and rearrange to get b(q̃ − q) = r − r̃. That literally says the gap is b times a whole number — so b divides the gap. But by rule (v) from Chapter 2, a divisor of a nonzero number can't exceed it: b ≤ r − r̃.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This contradicts the fact that r − r̃ &lt; b, meaning that r = r̃.</div>
+      <div class="expl">We derived both "the gap is less than b" and "the gap is at least b." Impossible! So the assumption "r ≠ r̃" was false. The remainders are equal.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus b(q̃ − q) = r − r̃ = 0, and since b &gt; 0 it follows that q̃ = q, as required.</div>
+      <div class="expl">With the remainders equal, the earlier equation says b(q̃ − q) = 0. A product is zero only if a factor is zero; b isn't, so q̃ − q = 0. Quotients equal too. There really is only one answer. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 5 (Division Algorithm): <em>for a, b ∈ ℤ with b &gt; 0, there are unique q, r with a = qb + r and 0 ≤ r &lt; b.</em></li>
+      <li>Proof skeleton (existence): set S = {a + kb} → keep the non-negatives Ŝ → WOP gives least element r → if r ≥ b, then r − b would be smaller: contradiction.</li>
+      <li>Proof skeleton (uniqueness): assume two answers → gap of remainders is a multiple of b but also &lt; b → gap is 0.</li>
+      <li>New proof techniques learned: <em>proof by contradiction</em> ("suppose not, reach something impossible") and the <em>two-answers trick</em> for uniqueness.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 5 ==================== -->
+<section class="chapter" id="ch5">
+  <span class="chapter-tag">Chapter 5 · Example 6</span>
+  <h2>Using the Division Algorithm: show 3 | (n³ − n) for every integer n</h2>
+
+  <p>Here's the Division Algorithm working as a <em>case-splitting tool</em>. The claim: no matter which
+     integer n you pick, n³ − n is a multiple of 3. Check a couple first (always do this!):
+     n = 2 gives 8 − 2 = 6 ✓; n = 5 gives 125 − 5 = 120 ✓; n = −1 gives −1 + 1 = 0 ✓ (remember, everything divides 0).</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">By the Division Algorithm, every number n satisfies either n = 3q₀, n = 3q₁ + 1, or n = 3q₂ + 2, for some appropriate choice of qᵢ ∈ ℤ.</div>
+      <div class="expl">Divide n by 3: the remainder must be 0, 1, or 2 — no other options exist (that's the "0 ≤ r &lt; 3" clause). So <em>every integer in existence</em> falls into exactly one of three buckets. If we verify the claim in each bucket, we've verified it for all integers at once. That's the whole strategy.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">In the first case where n = 3q₀ we get n³ − n = 27q₀³ − 3q₀ = 3(9q₀³ − q₀).</div>
+      <div class="expl">Plug n = 3q₀ into n³ − n: (3q₀)³ = 27q₀³, minus 3q₀. Factor out a 3. What remains in the parentheses is a whole number — so the result is 3 × (whole number), i.e. divisible by 3. Bucket one: done.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">In the second case where n = 3q₁ + 1 we get n³ − n = 27q₁³ + 27q₁² + 6q₁ = 3(9q₁³ + 9q₁² + 2q₁).</div>
+      <div class="expl">Same move with n = 3q₁ + 1. Expanding (3q₁+1)³ is grindy — (3q₁+1)³ = 27q₁³ + 27q₁² + 9q₁ + 1 — then subtract n = 3q₁ + 1 to get 27q₁³ + 27q₁² + 6q₁. Every term has a factor of 3. Bucket two: done.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Finally, in the third case where n = 3q₂ + 2 we get n³ − n = 27q₂³ + 54q₂² + 33q₂ + 6 = 3(9q₂³ + 18q₂² + 11q₂ + 2).</div>
+      <div class="expl">Third bucket, same expansion grind, and again a clean factor of 3 pops out.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">In all three cases, we see that 3 | (n³ − n), demonstrating the desired result. ■</div>
+      <div class="expl">Every integer lives in one of the three buckets, and the claim holds in each. So it holds for every integer. The filled square ■ marks the end of a solution (like the □ for proofs).</div>
+    </div>
+  </div>
+
+  <h3>Exercise 7: the slick proof</h3>
+  <p>The handout hints there's a faster way: <em>try factoring n³ − n</em>. Attempt it before peeking.</p>
+  <details>
+    <summary>Reveal the slick proof</summary>
+    <p>Factor: n³ − n = n(n² − 1) = <strong>(n − 1) · n · (n + 1)</strong> — three <em>consecutive</em> integers!
+       Among any three consecutive integers, one of them must be a multiple of 3 (multiples of 3 come every
+       third number, so a window of width three always catches one). A product with a factor divisible by 3
+       is itself divisible by 3. ∎</p>
+    <p class="arrownote">Moral: before brute-forcing cases, spend 30 seconds looking for structure. Both proofs are valid; one is prettier.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Technique: <em>case-splitting by remainder</em> — "every n is 3q, 3q+1, or 3q+2; check each case." Works with any modulus (2 buckets for even/odd, 4 buckets mod 4, …).</li>
+      <li>The factoring gem: <em>n³ − n = (n−1)n(n+1)</em>, and "any k consecutive integers contain a multiple of k."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 6 ==================== -->
+<section class="chapter" id="ch6">
+  <span class="chapter-tag">Chapter 6 · Definition 8</span>
+  <h2>Greatest Common Divisors</h2>
+
+  <p><strong>GCD</strong> = <strong>G</strong>reatest <strong>C</strong>ommon <strong>D</strong>ivisor. Take the phrase apart right to left:
+     a <em>divisor</em> (divides evenly) that is <em>common</em> (divides both numbers) and <em>greatest</em> (biggest such). Formally:</p>
+
+  <div class="keyidea">
+    <span class="label">Definition 8</span>
+    If a, b ∈ ℤ, the <strong>greatest common divisor</strong> of a and b, written gcd(a, b), is the largest
+    positive integer that divides both a and b:
+    <div class="mathblock" style="margin-bottom:6px">gcd(a, b) = max {d ∈ ℤ : d | a and d | b}</div>
+    By convention, gcd(0, 0) = 0. The integers a and b are <strong>coprime</strong> (or <strong>relatively prime</strong>) if gcd(a, b) = 1.
+  </div>
+
+  <p>The "max{…}" notation reads: "the maximum of the set of all d that divide both a and b."
+     Example by hand: for 12 and 18, the common divisors are 1, 2, 3, 6 — the max is 6, so gcd(12, 18) = 6.
+     The handout's quick examples, worth verifying yourself:</p>
+  <div class="mathblock">
+    <div class="row">gcd(4, 6) = 2, &nbsp;&nbsp; gcd(15, 25) = 5, &nbsp;&nbsp; gcd(15, 33) = 3, &nbsp;&nbsp; gcd(17, 4) = 1</div>
+  </div>
+
+  <p>Three remarks from the handout, decoded:</p>
+  <ul>
+    <li><strong>gcd(a, 0) = |a|.</strong> Every number divides 0 (Exercise 2!), so the common divisors of a
+        and 0 are just the divisors of a — the largest is |a|.</li>
+    <li><strong>Coprime ≠ prime.</strong> 6 and 25 are coprime (no shared divisor beyond 1) even though
+        neither is prime. Coprimality is about a <em>pair</em>; primality is about a single number.</li>
+    <li><strong>Primes are coprime to almost everything:</strong> if p is prime, gcd(p, a) = 1 unless a is a
+        multiple of p — because the only divisors of p are 1 and p.</li>
+  </ul>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    The gcd answers: <em>"what's the biggest number that fits evenly into both?"</em> A 12-inch board and
+    an 18-inch board can both be cut cleanly into 6-inch pieces, and 6 is the longest piece that works.
+  </div>
+
+  <h3>Exercise 9: find gcd(1053, 481)</h3>
+  <p>Right now your only method is "the hard way": list divisors of both and compare. You're welcome to try
+     — or hold this exercise until Chapter 8 gives you the fast method (the handout's Exercise 12 asks you
+     to redo it fast anyway).</p>
+  <details>
+    <summary>Reveal the answer (we'll compute it properly in Chapter 14)</summary>
+    <p>gcd(1053, 481) = <strong>13</strong>. The hard way you'd factor: 1053 = 3⁴ · 13 and 481 = 13 · 37 —
+       sharing exactly one factor of 13. The fast way takes four quick divisions; see Chapter 14.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Definition 8: <em>gcd(a, b) = the largest positive integer dividing both a and b</em>; convention gcd(0, 0) = 0.</li>
+      <li><em>Coprime / relatively prime</em> means gcd(a, b) = 1. Note to self: "coprime is about a pair — 6 &amp; 25 are coprime, neither is prime."</li>
+      <li>Handy fact: gcd(a, 0) = |a| (because everything divides 0).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 7 ==================== -->
+<section class="chapter" id="ch7">
+  <span class="chapter-tag">Chapter 7 · Proposition 10</span>
+  <h2>The Big Trick: gcd(a, b) = gcd(b, r)</h2>
+
+  <p>This proposition is the engine of the whole unit — the handout itself says it
+     "definitely looks like witchcraft the first time you see it." Let's make sure it doesn't.</p>
+
+  <div class="keyidea">
+    <span class="label">Proposition 10 (the Big Trick)</span>
+    If a, b, q, r ∈ ℤ are such that a = bq + r, then gcd(a, b) = gcd(b, r).
+  </div>
+
+  <p><strong>Why it's exciting:</strong> pick r as the remainder of a ÷ b, and r is <em>smaller</em> than b.
+     So the trick trades a gcd question about big numbers for the same question about smaller ones.
+     Repeat, and the numbers shrink until the answer is obvious. One subtlety the handout flags:
+     the proposition works for <em>any</em> q, r with a = bq + r — they don't have to be the official
+     quotient and remainder. (In practice we always use the official ones, because "r shrinks" is the point.)</p>
+
+  <h3>The intuition first</h3>
+  <div class="plain">
+    <span class="label">Plain English</span>
+    Rearrange a = bq + r into r = a − bq. If some number d fits evenly into both a and b, it fits into
+    a − bq too (that's the combo rule, Proposition 3(ii)!) — so it fits into r. Conversely anything
+    dividing b and r divides bq + r = a. So the pair (a, b) and the pair (b, r) have <em>exactly the same
+    common divisors</em> — hence the same greatest one. Common divisors never get lost when you pass to the remainder.
+  </div>
+
+  <h3>The actual proof, line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Write r = a − qb. If a = b = 0 then necessarily q = r = 0 and so the result is trivially true.</div>
+      <div class="expl">First, dispose of the silly edge case: if both numbers are 0, then r = 0 too, and the claim reads gcd(0,0) = gcd(0,0). True, obviously ("trivially"). Mathematicians clear edge cases early so the main argument can assume they're gone.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Therefore, assume that not both of a and b are zero and set d = gcd(a, b). Since d | a and d | b then d | (a − qb) = r by Proposition 3(ii).</div>
+      <div class="expl">Name the gcd: d. By definition d divides both a and b. Now the combo rule with the mix 1·a + (−q)·b: d divides a − qb, which <em>is</em> r. Conclusion so far: d is a common divisor of b and r.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Now we must show that d is in fact the greatest common divisor of r and b. If c is any other divisor of b and r, then by Proposition 3(ii) we have c | (bq + r) = a.</div>
+      <div class="expl">"Common divisor" isn't enough — we need <em>greatest</em>. So take any competitor c dividing both b and r. Combo rule again, other direction: c divides bq + r, which is a. So c also divides a — meaning c is a common divisor of the ORIGINAL pair (a, b).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since d is the greatest common divisor of a and b, it must be the case that c ≤ d, showing that d is the greatest common divisor of b and r as required. □</div>
+      <div class="expl">Every competitor c is a common divisor of (a, b), and d is the greatest of those — so c ≤ d. Thus among common divisors of (b, r), d beats all comers: d = gcd(b, r). And d was gcd(a, b). Equal. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Proposition 10: <em>if a = bq + r then gcd(a, b) = gcd(b, r).</em> Star it — it powers the Euclidean Algorithm.</li>
+      <li>One-line reason: "r = a − qb, so by the combo rule the pairs (a,b) and (b,r) share the same common divisors."</li>
+      <li>Note: works for any q, r with a = bq + r — not only the official quotient/remainder.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 8 ==================== -->
+<section class="chapter" id="ch8">
+  <span class="chapter-tag">Chapter 8 · Example 11</span>
+  <h2>The trick in action: find gcd(616, 427)</h2>
+
+  <p>Use the Big Trick over and over. Every line is the same three-beat move:
+     divide, read off the remainder, shrink the problem.</p>
+
+  <table class="steps">
+    <tr><th>Step</th><th>Divide with remainder</th><th>What the Big Trick tells us</th></tr>
+    <tr>
+      <td>1</td>
+      <td class="eq">616 = 427 · <span class="hl-q">1</span> + <span class="hl-r">189</span></td>
+      <td>427 fits into 616 once, leaving 189. So gcd(616, 427) = gcd(427, <span class="hl-r">189</span>).</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td class="eq">427 = 189 · <span class="hl-q">2</span> + <span class="hl-r">49</span></td>
+      <td>189 fits into 427 twice (378), leaving 49. So gcd(427, 189) = gcd(189, <span class="hl-r">49</span>).</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td class="eq">189 = 49 · <span class="hl-q">3</span> + <span class="hl-r">42</span></td>
+      <td>49 fits into 189 three times (147), leaving 42. So gcd(189, 49) = gcd(49, <span class="hl-r">42</span>).</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td class="eq">49 = 42 · <span class="hl-q">1</span> + <span class="hl-r">7</span></td>
+      <td>42 fits into 49 once, leaving 7. So gcd(49, 42) = gcd(42, <span class="hl-r">7</span>).</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td class="eq">42 = 7 · <span class="hl-q">6</span> + <span class="hl-r">0</span></td>
+      <td>7 fits into 42 <em>perfectly</em> — remainder 0. <strong>Stop!</strong></td>
+    </tr>
+  </table>
+
+  <p>Why stop at remainder 0? Because gcd(42, 7) is easy: 7 divides 42 and divides itself, and no divisor
+     of 7 exceeds 7 — so gcd(42, 7) = 7. Chain it all together:</p>
+
+  <div class="mathblock">
+    <div class="row">gcd(616, 427) = gcd(427, 189) = gcd(189, 49) = gcd(49, 42) = gcd(42, 7) = <strong>7</strong></div>
+  </div>
+
+  <div class="keyidea">
+    <span class="label">The rule of thumb</span>
+    Run divisions until you hit remainder 0. The gcd is <strong>the last remainder before the 0</strong>.
+    Here the remainders ran 189 → 49 → 42 → <strong>7</strong> → 0, so the answer is 7.
+  </div>
+
+  <p class="arrownote">The remainders shrink at every step — guaranteed by "0 ≤ r &lt; b." That's why the
+  process can't run forever, a point the next chapter turns into a theorem.</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Copy the full five-line computation of gcd(616, 427) = 7 — it's the template for every gcd you'll ever compute, and Chapter 13 reuses these exact lines.</li>
+      <li>The recipe: <em>divide bigger by smaller → replace the pair with (smaller, remainder) → repeat until remainder 0 → answer = last nonzero remainder.</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 9 ==================== -->
+<section class="chapter" id="ch9">
+  <span class="chapter-tag">Chapter 9 · Theorem 13</span>
+  <h2>The Euclidean Algorithm, made official</h2>
+
+  <p>Example 11 worked for 616 and 427. Theorem 13 says the method works for <em>any</em> pair —
+     written in general symbols. General symbols look scary; decoded row by row, they're not.</p>
+
+  <h3>Decoding the statement</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Let a, b ∈ ℤ with b ≠ 0 and assume that b does not divide a.</div>
+      <div class="expl">Two integers; b nonzero (can't divide by 0). We also assume b doesn't divide a evenly — because if it did, we'd be done instantly (gcd = |b|), no algorithm needed.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">a = q₁b + r₁, where 0 &lt; r₁ &lt; |b|</div>
+      <div class="expl">Step 1: divide a by b. Subscript "1" = "from step 1." The remainder is strictly positive (b doesn't divide a) and smaller than |b|.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">b = q₂r₁ + r₂, where 0 &lt; r₂ &lt; r₁</div>
+      <div class="expl">Step 2: divide b by the remainder you just got. New, smaller remainder. (In Example 11: 427 = 189 · 2 + 49.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">r₁ = q₃r₂ + r₃, where 0 &lt; r₃ &lt; r₂ &nbsp;&nbsp;⋮</div>
+      <div class="expl">Step 3 and beyond: always divide the previous remainder by the newest one. The vertical dots ⋮ mean "keep repeating this move."</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">r<sub>n−2</sub> = q<sub>n</sub>r<sub>n−1</sub> + r<sub>n</sub>, where 0 &lt; r<sub>n</sub> &lt; r<sub>n−1</sub></div>
+      <div class="expl">The second-to-last step, written with a general letter n since we can't know in advance how many steps it takes. r<sub>n</sub> is the <strong>last nonzero remainder</strong>.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">r<sub>n−1</sub> = q<sub>n+1</sub>r<sub>n</sub> + 0.</div>
+      <div class="expl">The final division comes out perfect — remainder 0. The stop signal, exactly like 42 = 7 · 6 + 0.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This algorithm must terminate in finitely many steps, and moreover gcd(a, b) = r<sub>n</sub>.</div>
+      <div class="expl">Two promises: (1) the process can't loop forever; (2) the answer is the last nonzero remainder.</div>
+    </div>
+  </div>
+
+  <h3>The proof, line by line (one half per promise)</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">The remainders form a strictly decreasing sequence of positive integers: a ≥ b &gt; r₁ &gt; r₂ &gt; r₃ &gt; ⋯ and so must eventually reach zero, showing that the algorithm must eventually terminate.</div>
+      <div class="expl">Each remainder is strictly smaller than the previous (the "0 ≤ r &lt; b" rule, applied at every step). Positive whole numbers can't decrease forever — below r₁ there are only finitely many of them. So a 0 must appear. Promise 1 proved.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Furthermore, by repeatedly applying Proposition 10 we get gcd(a, b) = gcd(b, r₁) = gcd(r₁, r₂) = gcd(r₂, r₃) ⋯ = gcd(r<sub>n−1</sub>, r<sub>n</sub>) = gcd(r<sub>n</sub>, 0) = r<sub>n</sub>.</div>
+      <div class="expl">The Big Trick, once per line of the algorithm — every "=" is one application. The chain ends at gcd(r<sub>n</sub>, 0), and gcd of anything with 0 is that thing itself (Chapter 6's handy fact). So gcd(a, b) = r<sub>n</sub>. Promise 2 proved. ∎</div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English summary</span>
+    Keep dividing and passing to remainders; remainders shrink, so you must hit 0;
+    the last remainder before the 0 is your gcd — guaranteed for any pair, forever.
+    And the handout drops a teaser: the real prize is that this process can be <em>run backwards</em>. That's next.
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 13's promises: <em>the Euclidean Algorithm always terminates, and gcd(a, b) = r<sub>n</sub> (the last nonzero remainder).</em></li>
+      <li>Why it stops: "remainders strictly decrease; positive integers can't decrease forever."</li>
+      <li>Why the answer is right: "apply Proposition 10 to every line; finish with gcd(r<sub>n</sub>, 0) = r<sub>n</sub>."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 10 ==================== -->
+<section class="chapter" id="ch10">
+  <span class="chapter-tag">Chapter 10 · Theorem 14</span>
+  <h2>Bézout's Identity: the surprising bonus</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 14 (Bézout's Identity)</span>
+    If a, b ∈ ℤ, there exist m, n ∈ ℤ such that <strong>am + bn = gcd(a, b)</strong>.
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    You can always "build" the gcd out of the two original numbers using whole-number multiples and
+    addition/subtraction. For our running pair: gcd(616, 427) = 7, and indeed
+    <strong>616 · (−9) + 427 · 13 = −5544 + 5551 = 7</strong>. The theorem guarantees such magic multipliers
+    exist for <em>every</em> pair. (Chapter 13 shows how to find them by hand.)
+  </div>
+
+  <h3>The proof, line by line</h3>
+  <p>The strategy is sneaky and beautiful — and reuses the exact WOP pattern from Chapter 4's proof:
+     instead of hunting for m and n directly, collect <em>every number buildable</em> as ax + by,
+     grab the smallest positive one, and show it's forced to be the gcd.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">If one of a or b is zero then the result follows quickly (why?).</div>
+      <div class="expl">The "(why?)" is the author challenging you. Say b = 0: then gcd(a, 0) = |a|, and a · (±1) + 0 · 0 = |a| — so m = ±1, n = 0 works. Edge case cleared; from here on neither number is zero.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Define S = {ax + by : x, y ∈ ℤ}.</div>
+      <div class="expl">Curly-brace ("set-builder") notation: S is the collection of every number makeable as (multiple of a) + (multiple of b). With a = 616, b = 427: numbers like 616 + 427 = 1043, 616 − 427 = 189, 2·616 − 3·427 = −49 … all live in S. An infinite grab-bag of buildable numbers.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">This set is non-empty since a ∈ S, and moreover it consists of at least one positive integer, since both a and −a ∈ S and one of them is positive.</div>
+      <div class="expl">Sanity checks before using WOP. Non-empty: a itself is buildable (x = 1, y = 0). Contains a positive number: both a and −a are buildable, and since a ≠ 0, one of that pair is positive.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus let Ŝ = {z ∈ S : z &gt; 0}. Since Ŝ is a non-empty set of natural numbers, by the Well-Ordering Principle it has a least element which we'll call d. Let m, n ∈ ℤ be such that d = am + bn.</div>
+      <div class="expl">Keep only the positive buildables (Ŝ, "S-hat") — same trick as the Division Algorithm proof. WOP hands us the <strong>smallest positive buildable number</strong>; name it d. Since d is buildable, specific multipliers m, n exist with d = am + bn. We don't know their values — existence is all we need. Everything now rides on showing d = gcd(a, b).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Applying the Division Algorithm to a and d we can find q, r such that a = dq + r with 0 ≤ r &lt; d.</div>
+      <div class="expl">Goal: show d | a. Trick: divide a by d and interrogate the remainder. If we can force r = 0, then d divides a by definition.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">But then r = a − dq = a − (am + bn)q = a(1 − mq) − b(nq) ∈ S.</div>
+      <div class="expl">Isolate r, substitute what d is made of, regroup. Look at the final form: r = a · (whole number) + b · (whole number). <strong>The remainder is itself buildable — r ∈ S!</strong> That's the twist of the whole proof.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since d is the smallest element of Ŝ but r is a smaller non-negative number in S, it must be the case that r = 0, so d | a.</div>
+      <div class="expl">Trap snaps shut. We know 0 ≤ r &lt; d. If r were positive, it'd be a positive buildable number smaller than d — but d is the smallest such. Contradiction. Only escape: r = 0. So d divides a.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since there was nothing special about the choice of a in this proof, precisely the same argument shows that d | b, and so d is a common divisor of both a and b.</div>
+      <div class="expl">Rerun the identical paragraph with b in a's place. Mathematicians say "same argument" instead of copy-pasting. Status: d is a <em>common</em> divisor. Remains: it's the <em>greatest</em>.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">To show that it is the greatest common divisor, let c be any divisor of both a and b. Fix r, t ∈ ℤ such that a = cr and b = ct, from which it follows that d = am + bn = (cr)m + (ct)n = c(rm + tn)</div>
+      <div class="expl">Take any competitor c. Unpack (Definition 1!): a = cr, b = ct. (Annoyingly the letter r is being reused here — it's a fresh variable, not the old remainder.) Substitute into d = am + bn and factor out c: d is c times a whole number.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">showing that c | d, which in turn implies that |c| ≤ d. Thus d is the greatest common divisor of a and b. □</div>
+      <div class="expl">"d = c × whole number" says c | d, and by Proposition 3(v) a divisor can't exceed what it divides: |c| ≤ d. Every competitor is ≤ d, so d is the greatest common divisor — and d = am + bn by construction. The promised multipliers exist. ∎</div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <span class="label">The proof in one breath</span>
+    Collect all numbers buildable as ax + by; let d be the smallest positive one. Any remainder upon
+    dividing a (or b) by d would be a smaller positive buildable number — impossible — so d divides both.
+    Any other common divisor divides d (since d is built from a and b), so nothing beats d. Hence d = gcd(a, b), and it's buildable.
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 14 (Bézout): <em>am + bn = gcd(a, b) has integer solutions m, n for any a, b ∈ ℤ.</em></li>
+      <li>Concrete instance to remember: 616(−9) + 427(13) = 7.</li>
+      <li>Proof skeleton: S = {ax + by} → WOP gives least positive element d → remainder of a ÷ d is in S and &lt; d, so it's 0 → d | a, d | b → any common divisor c has d = c(rm + tn), so c | d → d is the gcd.</li>
+      <li>Reusable pattern (2nd appearance!): <em>clever set → WOP → minimum → contradiction with anything smaller.</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 11 ==================== -->
+<section class="chapter" id="ch11">
+  <span class="chapter-tag">Chapter 11 · Corollaries 15 &amp; 16</span>
+  <h2>Two freebies from Bézout's proof</h2>
+
+  <p>A <strong>corollary</strong> is a result that falls out of a theorem already proved, with almost no
+     extra work. The handout's Exercise 17 asks you to convince yourself both are true — here's that done together.</p>
+
+  <h3>Corollary 15: every common divisor divides the gcd</h3>
+  <div class="mathblock">
+    <div class="row">If a, b ∈ ℤ and c is a common divisor of a and b, then c | gcd(a, b).</div>
+  </div>
+  <p><strong>Why it's free:</strong> it's literally the last paragraph of Bézout's proof. There we took an
+     arbitrary common divisor c, wrote a = cr, b = ct, substituted into gcd(a, b) = am + bn and got
+     gcd(a, b) = c(rm + tn) — c divides the gcd. Nothing new to prove; we just point back at it.</p>
+  <div class="plain">
+    <span class="label">Why this is a genuine upgrade</span>
+    "Greatest" only said other common divisors are <em>smaller</em>. Corollary 15 says they all fit
+    <em>inside</em> the gcd perfectly. Check: common divisors of 12 and 18 are 1, 2, 3, 6 — and 1, 2, 3, 6 all divide 6. ✓
+  </div>
+
+  <h3>Corollary 16: a buildable common divisor must BE the gcd</h3>
+  <div class="mathblock">
+    <div class="row">If d &gt; 0 is a common divisor of a and b, and am + bn = d for some m, n ∈ ℤ, then d = gcd(a, b).</div>
+  </div>
+  <p><strong>Why it's free</strong>, in three lines:</p>
+  <ol>
+    <li>d is a common divisor, so d ≤ gcd(a, b) — the gcd is the greatest one.</li>
+    <li>The gcd divides both a and b, so it divides am + bn = d (the combo rule!). Hence gcd(a, b) ≤ d.</li>
+    <li>d ≤ gcd and gcd ≤ d forces d = gcd(a, b). ∎</li>
+  </ol>
+  <div class="plain">
+    <span class="label">Why you care</span>
+    Corollary 16 is a <em>certificate checker</em>: if someone hands you m, n with am + bn = d and d divides
+    both numbers, then d is instantly certified as the gcd — no algorithm required. The next chapter uses
+    exactly this, and Unit 3 will use it to find "inverses."
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Corollary 15: <em>c | a and c | b ⟹ c | gcd(a, b).</em> ("Common divisors don't just stay below the gcd — they divide it.")</li>
+      <li>Corollary 16: <em>if d &gt; 0 divides both a and b AND am + bn = d for some integers, then d = gcd(a, b).</em> Label: "the gcd certificate."</li>
+      <li>Also jot the ≤-both-ways trick from the proof: to show two numbers are equal, show each is ≤ the other.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 12 ==================== -->
+<section class="chapter" id="ch12">
+  <span class="chapter-tag">Chapter 12 · Exercise 18</span>
+  <h2>After dividing out the gcd, nothing is left in common</h2>
+
+  <div class="mathblock">
+    <div class="row">If d = gcd(a, b), show that gcd(a/d, b/d) = 1.</div>
+  </div>
+
+  <p>What it claims: take a = 12, b = 18, d = 6; then a/d = 2, b/d = 3 and gcd(2, 3) = 1. Always happens:
+     divide out the <em>greatest</em> common divisor and the leftovers are coprime. Intuitively, if the
+     leftovers still shared a factor, your d wasn't really the greatest — you could have grabbed more.</p>
+
+  <p>Tools you need: Bézout (Ch. 10) and Corollary 16 (Ch. 11). Try it before revealing —
+     this result gets used in Unit 2, so it's worth owning.</p>
+
+  <details>
+    <summary>Reveal the full solution, step by step</summary>
+    <ol>
+      <li><strong>Sanity:</strong> a/d and b/d are whole numbers, since d divides both. Good.</li>
+      <li><strong>Bézout:</strong> there exist m, n with am + bn = d.</li>
+      <li><strong>Divide the equation by d</strong> (legal, d &gt; 0):
+        <div class="mathblock"><div class="row">(a/d)·m + (b/d)·n = 1</div></div></li>
+      <li><strong>Corollary 16</strong> applied to the pair (a/d, b/d) with candidate divisor 1:
+          1 is positive, divides everything, and step 3 shows 1 is buildable from a/d and b/d.
+          Certificate accepted: gcd(a/d, b/d) = 1. ∎</li>
+    </ol>
+    <p class="arrownote">Workflow to remember: Bézout hands you an equation → massage it → Corollary 16 converts it back into a gcd statement.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Result: <em>gcd(a/d, b/d) = 1 where d = gcd(a, b).</em> (Unit 2 uses this in the Diophantine general-solution proof!)</li>
+      <li>The 3-step proof: Bézout: am + bn = d → divide by d → Corollary 16 certifies gcd = 1.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 13 ==================== -->
+<section class="chapter" id="ch13">
+  <span class="chapter-tag">Chapter 13 · Example 19</span>
+  <h2>Back-substitution: solve 616x + 427y = 7</h2>
+
+  <p>Bézout <em>promised</em> the magic multipliers exist but never said how to find them (it pulled d out
+     of a set — not a recipe). The good news: <strong>run the Euclidean Algorithm backwards</strong>. This is
+     called <strong>back-substitution</strong>, and it's the handout's Example 19.</p>
+
+  <h3>Step 1: the algorithm's lines (from Example 11)</h3>
+  <div class="mathblock">
+    <div class="row">616 = 427 · 1 + 189 &nbsp;&nbsp;<span class="arrownote">(1)</span></div>
+    <div class="row">427 = 189 · 2 + 49 &nbsp;&nbsp;<span class="arrownote">(2)</span></div>
+    <div class="row">189 = 49 · 3 + 42 &nbsp;&nbsp;<span class="arrownote">(3)</span></div>
+    <div class="row">49 = 42 · 1 + 7 &nbsp;&nbsp;<span class="arrownote">(4)</span> ← the gcd, 7, lives here</div>
+    <div class="row">42 = 7 · 6 + 0 &nbsp;&nbsp;<span class="arrownote">(ignored — no new information)</span></div>
+  </div>
+
+  <h3>Step 2: rewrite each line to isolate its remainder</h3>
+  <p>Just move terms across the equals sign. E.g. line (4) becomes 7 = 49 − 42 · 1, which the handout
+     writes as 7 = 49 + 42 · (−1) — same thing; the "+ negative" style keeps every term looking alike.</p>
+  <div class="mathblock">
+    <div class="row">from (1): &nbsp; <span class="hl-r">189</span> = 616 + 427 · (−1)</div>
+    <div class="row">from (2): &nbsp; <span class="hl-r">49</span> = 427 + 189 · (−2)</div>
+    <div class="row">from (3): &nbsp; <span class="hl-r">42</span> = 189 + 49 · (−3)</div>
+    <div class="row">from (4): &nbsp; <span class="hl-r">7</span> = 49 + 42 · (−1)</div>
+  </div>
+
+  <h3>Step 3: start at the gcd, substitute upwards one line at a time</h3>
+  <p>The game: begin with "7 = …" and repeatedly replace the newest remainder with its formula from the
+     line above, then tidy up. Yellow highlights show each substitution (the handout uses square brackets).</p>
+
+  <table class="steps">
+    <tr><th>Move</th><th>The equation</th><th>What just happened</th></tr>
+    <tr>
+      <td>Start</td>
+      <td class="eq">7 = 49 + 42 · (−1)</td>
+      <td>Line (4) rearranged. 7 is expressed using 49 and 42.</td>
+    </tr>
+    <tr>
+      <td>Use (3)</td>
+      <td class="eq">7 = 49 + <span class="hl-sub">[189 + 49(−3)]</span>(−1)<br>&nbsp;&nbsp;= 49(4) + 189(−1)</td>
+      <td>Replaced 42. Tidy: the 49-terms combine, 49·1 + 49·3 = 49·4. Now 7 uses 189 and 49.</td>
+    </tr>
+    <tr>
+      <td>Use (2)</td>
+      <td class="eq">7 = <span class="hl-sub">[427 + 189(−2)]</span>(4) + 189(−1)<br>&nbsp;&nbsp;= 427(4) + 189(−9)</td>
+      <td>Replaced 49. Tidy: 189(−8) + 189(−1) = 189(−9). Now 7 uses 427 and 189.</td>
+    </tr>
+    <tr>
+      <td>Use (1)</td>
+      <td class="eq">7 = 427(4) + <span class="hl-sub">[616 + 427(−1)]</span>(−9)<br>&nbsp;&nbsp;= 427(13) + 616(−9)</td>
+      <td>Replaced 189. Tidy: 427(4) + 427(9) = 427(13). Only the original numbers remain — done!</td>
+    </tr>
+  </table>
+
+  <div class="keyidea">
+    <span class="label">The answer</span>
+    616 · (−9) + 427 · (13) = 7, so <strong>x = −9, y = 13</strong>.
+    Verify with plain arithmetic (always!): 616 · (−9) = −5544, 427 · 13 = 5551, sum = 7. ✓
+  </div>
+
+  <details>
+    <summary>Common beginner mistakes to avoid</summary>
+    <ul>
+      <li><strong>Simplifying too eagerly.</strong> Never multiply out into a single number (don't turn
+          49 · 4 into 196) — the remainders must stay visible as "units" for the next substitution.</li>
+      <li><strong>Substituting the wrong occurrence.</strong> Only replace the remainder from the line you're
+          currently undoing — and replace every copy of it.</li>
+      <li><strong>Sign slips.</strong> Multiplying brackets by negatives is where errors live. Re-verify each
+          tidy-up: [189 + 49(−3)](−1) = 189(−1) + 49(3).</li>
+    </ul>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>The back-substitution recipe: <em>(1) run Euclid, (2) rearrange every line as "remainder = …", (3) start from the gcd line and substitute upward, tidying after each step, (4) arithmetic-check the final identity.</em></li>
+      <li>Copy the full worked chain for 616x + 427y = 7 ending in x = −9, y = 13 — it's the model answer format for exams.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 14 ==================== -->
+<section class="chapter" id="ch14">
+  <span class="chapter-tag">Chapter 14 · Exercise 20</span>
+  <h2>Your turn: solve 1053x + 481y = gcd(1053, 481)</h2>
+
+  <p>The handout's closing exercise (and it settles Exercise 9 too). You own every tool. Do it on paper —
+     then check yourself one stage at a time.</p>
+
+  <details>
+    <summary>Check stage 1: the Euclidean Algorithm and the gcd</summary>
+    <div class="mathblock">
+      <div class="row">1053 = 481 · <span class="hl-q">2</span> + <span class="hl-r">91</span> &nbsp;&nbsp;<span class="arrownote">(1)</span></div>
+      <div class="row">481 = 91 · <span class="hl-q">5</span> + <span class="hl-r">26</span> &nbsp;&nbsp;<span class="arrownote">(2)</span></div>
+      <div class="row">91 = 26 · <span class="hl-q">3</span> + <span class="hl-r">13</span> &nbsp;&nbsp;<span class="arrownote">(3)</span></div>
+      <div class="row">26 = 13 · <span class="hl-q">2</span> + <span class="hl-r">0</span> &nbsp;&nbsp;<span class="arrownote">(stop!)</span></div>
+    </div>
+    <p>Last nonzero remainder: <strong>gcd(1053, 481) = 13</strong>.</p>
+  </details>
+
+  <details>
+    <summary>Check stage 2: the rearranged lines</summary>
+    <div class="mathblock">
+      <div class="row">from (1): &nbsp; 91 = 1053 + 481 · (−2)</div>
+      <div class="row">from (2): &nbsp; 26 = 481 + 91 · (−5)</div>
+      <div class="row">from (3): &nbsp; 13 = 91 + 26 · (−3)</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Check stage 3: the back-substitution</summary>
+    <div class="mathblock">
+      <div class="row">13 = 91 + 26 · (−3)</div>
+      <div class="row">&nbsp;&nbsp;= 91 + <span class="hl-sub">[481 + 91(−5)]</span>(−3) = 91(16) + 481(−3) &nbsp;&nbsp;<span class="arrownote">from (2)</span></div>
+      <div class="row">&nbsp;&nbsp;= <span class="hl-sub">[1053 + 481(−2)]</span>(16) + 481(−3) = 1053(16) + 481(−35) &nbsp;&nbsp;<span class="arrownote">from (1)</span></div>
+    </div>
+    <p>So <strong>x = 16, y = −35</strong>.</p>
+  </details>
+
+  <details>
+    <summary>Check stage 4: verify</summary>
+    <p>1053 · 16 = 16848 and 481 · (−35) = −16835; difference 13 ✓ — matches stage 1.
+       If your pair differs from (16, −35), it may still be correct: Bézout solutions aren't unique.
+       Verify your own pair by arithmetic. (Unit 2 will show how ALL solutions are related!)</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Your own full solution to 1053x + 481y = 13 — keep it; <strong>Unit 2 reuses these exact numbers</strong> to solve 1053x + 481y = 39.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 15 ==================== -->
+<section class="chapter" id="ch15">
+  <span class="chapter-tag">Chapter 15 · End-of-unit problems</span>
+  <h2>The handout's exercise set (with hidden solutions)</h2>
+
+  <p>These are the five problems from the end of "Number Theory I." Do each on paper first.</p>
+
+  <h3>Problem 1: two divisibility proofs</h3>
+  <p>(a) If ac | bc and c ≠ 0, then a | b. &nbsp; (b) If a | b and c | d, then ac | bd.</p>
+  <details>
+    <summary>Reveal solutions</summary>
+    <p><strong>(a)</strong> Unpack: bc = k(ac) for some integer k. Rearrange: c(b − ka) = 0. Since c ≠ 0,
+       we get b − ka = 0, i.e. b = ka. That's a | b. ∎</p>
+    <p><strong>(b)</strong> Unpack: b = ka, d = ℓc. Multiply the equations: bd = (kℓ)(ac), and kℓ ∈ ℤ. So ac | bd. ∎</p>
+  </details>
+
+  <h3>Problem 2: odd squares</h3>
+  <p>If n is an odd integer, show that 4 | (n² − 1).</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Odd means n = 2k + 1 for some integer k. Then n² − 1 = 4k² + 4k = 4k(k + 1), visibly a multiple
+       of 4. ∎ <span class="arrownote">(Bonus: k(k+1) is a product of consecutive integers, so it's even —
+       meaning 8 | (n² − 1) actually holds!)</span></p>
+  </details>
+
+  <h3>Problem 3: four gcds to compute</h3>
+  <p>(a) gcd(252, 198) &nbsp; (b) gcd(385, 595) &nbsp; (c) gcd(420, 378) &nbsp; (d) gcd(4620, 6930).
+     Pure Euclidean-Algorithm practice — use the Chapter 16 playground to check your work.</p>
+  <details>
+    <summary>Reveal answers (with the division chains)</summary>
+    <p><strong>(a)</strong> 252 = 198·1 + 54; 198 = 54·3 + 36; 54 = 36·1 + 18; 36 = 18·2 + 0 → <strong>18</strong>.</p>
+    <p><strong>(b)</strong> 595 = 385·1 + 210; 385 = 210·1 + 175; 210 = 175·1 + 35; 175 = 35·5 + 0 → <strong>35</strong>.</p>
+    <p><strong>(c)</strong> 420 = 378·1 + 42; 378 = 42·9 + 0 → <strong>42</strong>.</p>
+    <p><strong>(d)</strong> 6930 = 4620·1 + 2310; 4620 = 2310·2 + 0 → <strong>2310</strong>.</p>
+  </details>
+
+  <h3>Problem 4: a taste of inverses (important for Unit 3!)</h3>
+  <p>Let n ≥ 2. Show that for any a ∈ ℤ with gcd(a, n) = 1, there is a b ∈ ℤ such that n | (ab − 1).</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Bézout with gcd(a, n) = 1: there exist b, m ∈ ℤ with ab + nm = 1. Rearrange: ab − 1 = n(−m),
+       which is n times an integer — so n | (ab − 1). ∎</p>
+    <p class="arrownote">In Unit 3 language this b is the "multiplicative inverse of a mod n." Remember this problem.</p>
+  </details>
+
+  <h3>Problem 5: a gcd identity</h3>
+  <p>If a, b ∈ ℕ₀, show that gcd(3a + 2b, a + b) = gcd(a, b).</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Use Proposition 10 twice (remember it allows <em>any</em> equation of the form big = small·q + r):</p>
+    <p>Since 3a + 2b = 2(a + b) + a, Proposition 10 gives gcd(3a + 2b, a + b) = gcd(a + b, a).</p>
+    <p>Since a + b = 1·a + b, Proposition 10 gives gcd(a + b, a) = gcd(a, b). Chain them. ∎</p>
+  </details>
+</section>
+
+<!-- ==================== CHAPTER 16 ==================== -->
+<section class="chapter" id="ch16">
+  <span class="chapter-tag">Chapter 16 · Practice machine</span>
+  <h2>Playground: gcd + Bézout for any two numbers</h2>
+  <p>Enter two positive whole numbers. The tool runs the Euclidean Algorithm line by line, finds the gcd,
+     back-substitutes, and verifies the Bézout identity — exactly the way you'd write it by hand.
+     Do problems on paper first, then check here.</p>
+
+  <div class="calc">
+    <h3>Euclidean Algorithm + Bézout calculator</h3>
+    <label for="inA">a =</label><input id="inA" type="number" min="1" value="616">
+    <label for="inB">b =</label><input id="inB" type="number" min="1" value="427">
+    <button onclick="runCalc()">Run it</button>
+    <div class="calc-out" id="calcOut"></div>
+  </div>
+</section>
+
+<div class="pager">
+  <a href="index.html">← Home</a>
+  <a href="unit2.html">Unit 2: Diophantine Equations &amp; Primes →</a>
+</div>
+
+</main>
+
+<footer>Unit 1 of 3 · Number Theory From Zero</footer>
+
+<script>
+function runCalc() {
+  const a0 = parseInt(document.getElementById('inA').value, 10);
+  const b0 = parseInt(document.getElementById('inB').value, 10);
+  const out = document.getElementById('calcOut');
+  out.classList.add('show');
+
+  if (!Number.isFinite(a0) || !Number.isFinite(b0) || a0 < 1 || b0 < 1) {
+    out.innerHTML = 'Please enter two positive whole numbers.';
+    return;
+  }
+
+  let a = Math.max(a0, b0), b = Math.min(a0, b0);
+  const swapped = (a !== a0);
+
+  let html = '<span class="head">Step 1 — run the Euclidean Algorithm on (' + a + ', ' + b + '):</span>\n';
+  if (swapped) html += '(swapped the inputs so the larger number comes first)\n';
+
+  const lines = [];
+  let x = a, y = b;
+  while (y !== 0) {
+    const q = Math.floor(x / y);
+    const r = x - q * y;
+    lines.push({ big: x, small: y, q: q, r: r });
+    x = y; y = r;
+  }
+  const g = x;
+
+  lines.forEach(function (L) {
+    html += '  ' + L.big + ' = ' + L.small + ' · ' + L.q + ' + ' + L.r +
+            (L.r === 0 ? '   ← remainder 0, stop!' : '') + '\n';
+  });
+  html += '\n<span class="good">gcd(' + a + ', ' + b + ') = ' + g + '</span>  (the last nonzero remainder)\n';
+
+  if (lines.length === 1) {
+    html += '\n<span class="head">Step 2 — Bézout identity:</span>\n';
+    html += '  ' + b + ' divides ' + a + ' exactly, so things are easy:\n';
+    html += '  ' + a + ' · (0) + ' + b + ' · (1) = ' + g + '\n';
+    html += '\n<span class="good">Answer: m = 0, n = 1, since ' + b + ' · 1 = ' + g + '. ✓</span>';
+    out.innerHTML = html;
+    return;
+  }
+
+  html += '\n<span class="head">Step 2 — rearrange each line to isolate its remainder:</span>\n';
+  for (let i = 0; i < lines.length - 1; i++) {
+    const L = lines[i];
+    html += '  ' + L.r + ' = ' + L.big + ' − ' + L.small + ' · ' + L.q + '\n';
+  }
+
+  html += '\n<span class="head">Step 3 — back-substitute, starting from the gcd line:</span>\n';
+  let i = lines.length - 2;
+  let coefBig = 1, coefSmall = -lines[i].q;
+  html += '  ' + g + ' = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')\n';
+  while (i > 0) {
+    i--;
+    const q = lines[i].q;
+    const newCoefBig = coefSmall;
+    const newCoefSmall = coefBig - coefSmall * q;
+    coefBig = newCoefBig; coefSmall = newCoefSmall;
+    html += '  ' + g + ' = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')' +
+            '   ← substituted ' + lines[i].r + ' = ' + lines[i].big + ' − ' + lines[i].small + ' · ' + q + '\n';
+  }
+
+  const mA = coefBig, mB = coefSmall;
+  const check = mA * a + mB * b;
+  html += '\n<span class="head">Step 4 — verify:</span>\n';
+  html += '  ' + a + ' · (' + mA + ') = ' + (a * mA) + '\n';
+  html += '  ' + b + ' · (' + mB + ') = ' + (b * mB) + '\n';
+  html += '  sum = ' + check + (check === g ? '  ✓ matches the gcd!' : '  ✗ (something went wrong)') + '\n';
+  html += '\n<span class="good">Bézout identity: ' + a + ' · (' + mA + ') + ' + b + ' · (' + mB + ') = ' + g + '</span>';
+
+  out.innerHTML = html;
+}
+</script>
+
+</body>
+</html>

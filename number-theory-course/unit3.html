@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3 · Modular Arithmetic — Number Theory From Zero</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">Unit 3 · from the handout "Number Theory III"</div>
+  <h1>Modular Arithmetic</h1>
+  <p>Clock arithmetic made rigorous: congruence mod n, the tiny number systems ℤ<sub>n</sub>,
+     last-digit magic tricks, cancellation, Fermat's Little Theorem, and multiplicative inverses.</p>
+</header>
+
+<nav class="toc">
+  <a class="home" href="index.html">Home</a>
+  <a href="#ch1">1 Relations</a>
+  <a href="#ch2">2 Congruence</a>
+  <a href="#ch3">3 Equivalence</a>
+  <a href="#ch4">4 Arithmetic</a>
+  <a href="#ch5">5 ℤₙ</a>
+  <a href="#ch6">6 Last digits</a>
+  <a href="#ch7">7 Cancellation</a>
+  <a href="#ch8">8 Fermat</a>
+  <a href="#ch9">9 Corollary</a>
+  <a href="#ch10">10 Inverses</a>
+  <a href="#ch11">11 Problems</a>
+  <a href="#ch12">12 Playground</a>
+</nav>
+
+<main>
+
+<!-- ==================== CHAPTER 1 ==================== -->
+<section class="chapter" id="ch1">
+  <span class="chapter-tag">Chapter 1 · Background</span>
+  <h2>What's an equivalence relation? (The 3-minute recap)</h2>
+
+  <p>The handout opens by recalling equivalence relations. If you haven't met them, here's everything
+     you need. A <strong>relation</strong> on a set is any rule "∼" that compares two members and outputs
+     true or false: "a ∼ b" or "a ≁ b." Examples: "is equal to," "is less than," "has the same birthday as,"
+     "is a sibling of."</p>
+
+  <p>A relation is called an <strong>equivalence relation</strong> if it behaves like a well-mannered
+     version of "equals" — meaning it has three properties:</p>
+
+  <div class="keyidea">
+    <span class="label">The three requirements</span>
+    <ul style="margin:6px 0 2px">
+      <li><strong>Reflexive:</strong> every element relates to itself — a ∼ a, always.</li>
+      <li><strong>Symmetric:</strong> the relation has no direction — if a ∼ b then b ∼ a.</li>
+      <li><strong>Transitive:</strong> relations chain — if a ∼ b and b ∼ c, then a ∼ c.</li>
+    </ul>
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    "Has the same birthday as" is an equivalence relation: you share your own birthday (reflexive);
+    if you share with me, I share with you (symmetric); if you share with me and I share with Zoe,
+    you share with Zoe (transitive). "Is less than" fails (not symmetric). "Is a sibling of" fails
+    (not reflexive). An equivalence relation is exactly a rule that <em>sorts a set into groups of
+    "alike" things</em> — birthday-sharers get sorted into 366 groups. Those groups are called
+    <strong>equivalence classes</strong>. Hold that thought; it becomes ℤ<sub>n</sub> in Chapter 5.
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Equivalence relation = reflexive (a ∼ a) + symmetric (a ∼ b ⟹ b ∼ a) + transitive (a ∼ b, b ∼ c ⟹ a ∼ c).</li>
+      <li>Intuition: "a well-behaved kind of equals; it sorts the set into groups of alike elements (equivalence classes)."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 2 ==================== -->
+<section class="chapter" id="ch2">
+  <span class="chapter-tag">Chapter 2 · Definition 1</span>
+  <h2>Congruence mod n: the star definition</h2>
+
+  <div class="keyidea">
+    <span class="label">Definition 1</span>
+    If n ∈ ℤ⁺ and a, b ∈ ℤ, we say <strong>a ≡ b (mod n)</strong> (read: "a is congruent to b mod n")
+    if <strong>n | (b − a)</strong>.
+  </div>
+
+  <p>Decode: two numbers are congruent mod n when their <em>difference</em> is a multiple of n.
+     The handout's example: 1 ≡ 29 (mod 4), because 4 | (29 − 1) = 28. ✓</p>
+
+  <div class="plain">
+    <span class="label">Plain English — two equivalent pictures</span>
+    <strong>Picture 1 (clock):</strong> wrap the number line around a circle with n positions. Two numbers
+    are congruent mod n if they land on the same spot. Mod 12 is literally clock time: 13 o'clock ≡ 1 o'clock.
+    <br><br>
+    <strong>Picture 2 (remainders):</strong> a ≡ b (mod n) exactly when a and b leave the <em>same remainder</em>
+    on division by n. (1 and 29 both leave remainder 1 when divided by 4.) Why does this match the
+    definition? If a = q₁n + r and b = q₂n + r with the same r, then b − a = (q₂ − q₁)n — a multiple of n.
+    And conversely if n | (b − a), the remainders can't differ (their difference would be a multiple of n
+    strictly between −n and n, hence 0 — the Division Algorithm's uniqueness again!).
+  </div>
+
+  <p>Practice reading the symbol: −3 ≡ 7 (mod 5)? Difference 7 − (−3) = 10, and 5 | 10. True.
+     Negative numbers are welcome — mod 5, the number −3 sits on the same clock position as 2, 7, 12, …</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Definition 1: <em>a ≡ b (mod n) means n | (b − a).</em></li>
+      <li>Equivalent test (often easier): <em>a and b leave the same remainder when divided by n.</em></li>
+      <li>Example pair: 1 ≡ 29 (mod 4); also −3 ≡ 2 (mod 5).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 3 ==================== -->
+<section class="chapter" id="ch3">
+  <span class="chapter-tag">Chapter 3 · Proposition 2</span>
+  <h2>Congruence really is an equivalence relation</h2>
+
+  <p>Chapter 1 promised equivalence relations sort a set into groups. To earn that for congruence,
+     we must verify the three properties. Each check is a one-liner powered by Unit 1's divisibility rules.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">[Reflexive] Fix an a ∈ ℤ. Note that a − a = 0 and n | 0, so a ≡ a (mod n).</div>
+      <div class="expl">Is every number congruent to itself? The difference is 0, and <em>everything divides 0</em> (Unit 1, Exercise 2 — told you it would come back). Check.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">[Transitive] Suppose that a ≡ b (mod n) and b ≡ c (mod n), or equivalently n | (b − a) and n | (c − b). Now (c − a) = (c − b) + (b − a) and since n divides each of the above terms, we know it divides the sum as well. Thus n | (c − a), or a ≡ c (mod n).</div>
+      <div class="expl">Do congruences chain? Unpack both into divisibilities. The clever bit: write the "long jump" c − a as the sum of the two "short jumps," c − b and b − a (the b's cancel — add and subtract the same thing, a classic trick). n divides both jumps, so by the combo rule (Proposition 3(ii)) it divides their sum. Check.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">[Symmetric] Suppose that a ≡ b (mod n), so that n | (b − a). Then n | (a − b) = −(b − a), so b ≡ a (mod n) as required.</div>
+      <div class="expl">Does congruence work both ways? Flipping the difference just changes its sign, and if n divides a number it divides its negative (combo rule with m = −1). Check. All three properties hold. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Proposition 2: <em>congruence mod n is an equivalence relation.</em></li>
+      <li>The three one-line reasons: reflexive (n | 0), symmetric (negate the difference), transitive (add the differences: (c−b) + (b−a) = c−a).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 4 ==================== -->
+<section class="chapter" id="ch4">
+  <span class="chapter-tag">Chapter 4 · Proposition 3</span>
+  <h2>The superpower: you can add and multiply congruences</h2>
+
+  <p>This proposition is what turns congruence from a curiosity into a calculating machine.</p>
+
+  <div class="keyidea">
+    <span class="label">Proposition 3</span>
+    Fix n ∈ ℤ⁺. If a ≡ r (mod n) and b ≡ s (mod n), then:
+    <ol style="margin:6px 0 2px">
+      <li>(a + b) ≡ (r + s) (mod n)</li>
+      <li>ab ≡ rs (mod n)</li>
+    </ol>
+  </div>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    In mod-n world, you may <strong>replace any number by any congruent number</strong> — before or after
+    adding and multiplying — and the answer stays correct (mod n). Practical version: <em>reduce early,
+    reduce often.</em> What's 17 · 23 mod 10? Don't compute 391. Replace: 17 ≡ 7 and 23 ≡ 3, so
+    17 · 23 ≡ 7 · 3 = 21 ≡ 1 (mod 10). Indeed 391 ends in 1. ✓
+  </div>
+
+  <h3>The proof, line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Fix a, b, r, s and assume that a ≡ r (mod n) and b ≡ s (mod n). Hence n | (r − a) and n | (s − b). Equivalently, there exist k, ℓ such that nk = r − a and nℓ = s − b.</div>
+      <div class="expl">Standard opening: unpack the two congruences into divisibilities, then unpack those into equations (Definition 1 of Unit 1 — name the multipliers k and ℓ).</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">1. Summing together our two equations above, we get n(k + ℓ) = (r + s) − (a + b), so n | [(r + s) − (a + b)], or equivalently (a + b) ≡ (r + s) (mod n).</div>
+      <div class="expl">For the addition rule: add the two equations. Left side: nk + nℓ = n(k + ℓ). Right side: regroup (r − a) + (s − b) as (r + s) − (a + b). So the difference of the sums is a multiple of n — which is exactly the claimed congruence. Repack. Done.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">2. We can write rs − ab = rs − rb + rb − ab = r(s − b) + (r − a)b = nℓr + nkb = n(ℓr + kb), so n | (rs − ab) or equivalently ab ≡ rs (mod n).</div>
+      <div class="expl">Multiplication needs one trick: <em>subtract and add the cross-term rb</em> (adding 0 in disguise — same move as the transitivity proof!). This splits rs − ab into r(s − b) + (r − a)b, and both parentheses are known multiples of n. Factor n out; repack. ∎</div>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Proposition 3: congruences can be <em>added</em> and <em>multiplied</em>. (Hence also raised to powers: multiply a ≡ r by itself repeatedly ⟹ aᵏ ≡ rᵏ (mod n).)</li>
+      <li>Slogan: <em>"reduce early, reduce often."</em> Replace numbers by small congruent ones mid-calculation.</li>
+      <li>The add-and-subtract-rb trick from the multiplication proof — it appears everywhere in algebra.</li>
+      <li>⚠ Warning for later: you may NOT freely divide/cancel, and exponents can't be reduced mod n (see Chapters 7 and 11).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 5 ==================== -->
+<section class="chapter" id="ch5">
+  <span class="chapter-tag">Chapter 5 · ℤₙ</span>
+  <h2>The tiny number systems ℤ<sub>n</sub></h2>
+
+  <p>Chapter 1 said equivalence relations sort things into groups ("equivalence classes"). Let's see the
+     groups for congruence. For fixed n, the <strong>congruence class</strong> of a is</p>
+  <div class="mathblock">
+    <div class="row">[a] = {x ∈ ℤ : x ≡ a (mod n)}</div>
+  </div>
+  <p>— the set of ALL integers landing on a's clock position. Working mod 4:
+     [0] = {…, −8, −4, 0, 4, 8, …}, [1] = {…, −7, −3, 1, 5, 9, …}, and so on. There are exactly
+     <strong>n classes</strong> — one per possible remainder — namely [0], [1], …, [n − 1]. Then every
+     integer belongs to exactly one. The set of all n classes gets a name:</p>
+  <div class="mathblock">
+    <div class="row">ℤ<sub>n</sub> = ℤ/nℤ = {[0]<sub>n</sub>, [1]<sub>n</sub>, …, [n − 1]<sub>n</sub>}</div>
+  </div>
+  <p class="arrownote">(The subscript on [a]ₙ just records which modulus we mean; drop it when clear. "ℤ/nℤ" is an alternative name you'll meet in later courses.)</p>
+
+  <div class="plain">
+    <span class="label">Plain English</span>
+    ℤ<sub>n</sub> is a <em>miniature number system with only n numbers</em>. Proposition 3 is exactly the
+    guarantee that adding and multiplying these classes makes sense: pick any representatives, compute,
+    reduce — you always land in the same class. The handout's examples in ℤ₄:
+    [3] + [2] = [5] = [1], and [3] · [2] = [6] = [2].
+  </div>
+
+  <h3>The full addition and multiplication tables of ℤ₄</h3>
+  <div style="display:flex; flex-wrap:wrap; gap:24px; justify-content:center;">
+    <table class="zn">
+      <tr><th>+</th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th></tr>
+      <tr><th>[0]</th><td>[0]</td><td>[1]</td><td>[2]</td><td>[3]</td></tr>
+      <tr><th>[1]</th><td>[1]</td><td>[2]</td><td>[3]</td><td>[0]</td></tr>
+      <tr><th>[2]</th><td>[2]</td><td>[3]</td><td>[0]</td><td>[1]</td></tr>
+      <tr><th>[3]</th><td>[3]</td><td>[0]</td><td>[1]</td><td>[2]</td></tr>
+    </table>
+    <table class="zn">
+      <tr><th>×</th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th></tr>
+      <tr><th>[0]</th><td>[0]</td><td>[0]</td><td>[0]</td><td>[0]</td></tr>
+      <tr><th>[1]</th><td>[0]</td><td>[1]</td><td>[2]</td><td>[3]</td></tr>
+      <tr><th>[2]</th><td>[0]</td><td>[2]</td><td>[0]</td><td>[2]</td></tr>
+      <tr><th>[3]</th><td>[0]</td><td>[3]</td><td>[2]</td><td>[1]</td></tr>
+    </table>
+  </div>
+
+  <p>Stare at the × table — the handout points out something curious. A <strong>multiplicative inverse</strong>
+     of [a] is a class [b] with [a][b] = [1] (like 1/a in ordinary arithmetic). In ℤ₄:
+     [3] · [3] = [1], so [3] is its own inverse; [1] is trivially its own. But scan [2]'s row:
+     0, 2, 0, 2 — <strong>[1] never appears</strong>. [2] has no inverse in ℤ₄! Notice too the weird entry
+     [2] · [2] = [0]: two nonzero things multiplying to zero — impossible in ordinary arithmetic.
+     Foreshadowing from the handout: <em>when n is prime, every nonzero class has an inverse</em> (Chapter 10).</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>[a] = the class of all integers ≡ a (mod n); there are exactly n classes; ℤ<sub>n</sub> = {[0], …, [n−1]}.</li>
+      <li>Arithmetic in ℤ<sub>n</sub>: compute with any representatives, then reduce mod n (justified by Proposition 3).</li>
+      <li>Copy the ℤ₄ × table, and note beside it: "[3]·[3] = [1] (inverse!), but [2] has NO inverse, and [2]·[2] = [0] (!). Prime modulus will fix this."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 6 ==================== -->
+<section class="chapter" id="ch6">
+  <span class="chapter-tag">Chapter 6 · Example 4</span>
+  <h2>Party trick: what is the last digit of 4<sup>441</sup>?</h2>
+
+  <p>4<sup>441</sup> has 266 digits — no calculator shows it. But its <em>last digit</em> is easy, because
+     the last digit of a number is exactly its remainder mod 10, and Proposition 3 lets us reduce
+     everything mod 10 as we go. Here is the handout's solution decoded. (Its strategy: repeatedly use
+     4³ = 64 ≡ 4 (mod 10) to shrink the exponent.)</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Note that the last digit d satisfies d ≡ 4⁴⁴¹ (mod 10).</div>
+      <div class="expl">Restate the question in mod language: last digit = remainder mod 10. Now the machinery applies.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">4⁴⁴¹ = (4³)¹⁴⁷ = (64)¹⁴⁷ ≡ 4¹⁴⁷ (mod 10).</div>
+      <div class="expl">Exponent laws: 441 = 3 · 147, so 4⁴⁴¹ is (4³) multiplied 147 times. And 4³ = 64 ≡ 4 (mod 10) — same last digit as plain 4! Replace it (Proposition 3 allows replacing inside products): the exponent collapses from 441 to 147.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">The same trick again gives 4¹⁴⁷ = 64⁴⁹ ≡ 4⁴⁹ (mod 10).</div>
+      <div class="expl">147 = 3 · 49; shrink again. Exponent 49 now.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Here we need to be a bit more clever. Rather than try to decompose this into 49 = 7 · 7, let's write 49 = 1 + 48…</div>
+      <div class="expl">49 isn't divisible by 3, so the trick stalls. Fix: peel off one factor — 4⁴⁹ = 4 · 4⁴⁸ — and 48 IS divisible by 3. (Why not 49 = 7·7? Because our shrinking gadget eats exponents in threes; 7s don't help.)</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">4⁴⁹ = 4 · 4⁴⁸ = 4 · (64)¹⁶ ≡ 4 · 4¹⁶ (mod 10) ≡ 4 · (256)⁴ ≡ 4 · 6⁴ ≡ 4 · (36)² ≡ 4 · 6² ≡ 4 · 36 ≡ 4 · 6 ≡ 4 (mod 10).</div>
+      <div class="expl">Now it's all "reduce early, reduce often": 4⁴⁸ = 64¹⁶ ≡ 4¹⁶; then 4¹⁶ = (4⁴)⁴ = 256⁴, and 256 ≡ 6; then 6⁴ = 36², and 36 ≡ 6; then 6² = 36 ≡ 6. So we're down to 4 · 6 = 24 ≡ 4. Every arrow only ever replaced a number by a congruent smaller one.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Hence the last digit of 4⁴⁴¹ is 4. ■</div>
+      <div class="expl">Done — without ever computing the monster. <span class="arrownote">(Slicker route for this particular base: last digits of 4ᵏ cycle 4, 6, 4, 6, … so odd exponent ⟹ 4. Spotting cycles is the general-purpose method — see the playground.)</span></div>
+    </div>
+  </div>
+
+  <h3>Exercise 5: if 7 ∤ (a² − 2), then 7 ∤ (a − 4)</h3>
+  <p>Hint: prove the contrapositive instead (Unit 2 taught you this!): if 7 | (a − 4), then 7 | (a² − 2).</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Contrapositive: assume 7 | (a − 4), i.e. a ≡ 4 (mod 7). Multiply the congruence by itself
+       (Proposition 3): a² ≡ 16 (mod 7). And 16 ≡ 2 (mod 7). So a² ≡ 2, i.e. 7 | (a² − 2). ∎
+       Since the contrapositive is proved, the original statement holds.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>"Last digit of N" = "N mod 10." More generally, last two digits = N mod 100, etc.</li>
+      <li>Power-shrinking method: find a small power of the base that's ≡ something tiny (here 4³ ≡ 4), and use it to collapse the exponent. Alternative: list the last-digit cycle of the base and use exponent mod cycle-length.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 7 ==================== -->
+<section class="chapter" id="ch7">
+  <span class="chapter-tag">Chapter 7 · Lemma 6</span>
+  <h2>When can you cancel? (Careful — not always!)</h2>
+
+  <p>In ordinary algebra, 5x = 5y lets you cancel to x = y. In mod world this can FAIL. The handout's
+     counterexample, which you should tattoo into your memory:</p>
+  <div class="mathblock">
+    <div class="row">3 · 2 ≡ 1 · 2 (mod 4) &nbsp;&nbsp;<span class="arrownote">(both are ≡ 6 ≡ 2)</span>&nbsp;&nbsp; but &nbsp;3 ≢ 1 (mod 4)</div>
+  </div>
+  <p>Cancelling the 2 gives a false statement! A <strong>lemma</strong> (a helper result proved on the way
+     to bigger things) tells us exactly when cancelling is safe:</p>
+
+  <div class="keyidea">
+    <span class="label">Lemma 6 (cancellation)</span>
+    Suppose gcd(p, x) = 1. If mx ≡ nx (mod p), then m ≡ n (mod p).
+    <br><span class="arrownote">In words: you may cancel x from both sides as long as x is coprime to the modulus.</span>
+  </div>
+
+  <h3>The proof, line by line</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">The statement that mx ≡ nx (mod p) implies that p | (mx − nx), or equivalently that p | (m − n)x.</div>
+      <div class="expl">Unpack the congruence into a divisibility, then factor: mx − nx = (m − n)x. So p divides the product (m − n) · x.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since p and x are coprime, this means that p | (m − n); that is, m ≡ n (mod p).</div>
+      <div class="expl">Unit 2's Proposition 1 — a number dividing a product while coprime to one factor must divide the other factor. Repack into a congruence. ∎ One-line proof, all Unit 2 muscle.</div>
+    </div>
+  </div>
+
+  <p>Re-examine the counterexample through the lemma's eyes: modulus 4 and cancelled factor 2 have
+     gcd(4, 2) = 2 ≠ 1 — the coprimality hypothesis fails, so no cancellation rights. The handout's
+     key remark: if the modulus p is <strong>prime</strong>, then EVERY x that isn't a multiple of p is
+     automatically coprime to p — so mod a prime you can, as it says, "cancel to your heart's content."</p>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>⚠ Cancellation in mod arithmetic is only legal when <em>gcd(cancelled factor, modulus) = 1</em>. Counterexample to keep: 3·2 ≡ 1·2 (mod 4) but 3 ≢ 1 (mod 4).</li>
+      <li>Lemma 6: gcd(p, x) = 1 and mx ≡ nx (mod p) ⟹ m ≡ n (mod p). Proof = Unit 2's Proposition 1.</li>
+      <li>Prime modulus ⟹ cancel any factor that's ≢ 0.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 8 ==================== -->
+<section class="chapter" id="ch8">
+  <span class="chapter-tag">Chapter 8 · Theorem 7</span>
+  <h2>Fermat's Little Theorem</h2>
+
+  <div class="keyidea">
+    <span class="label">Theorem 7 (Fermat's Little Theorem)</span>
+    If a ∈ ℤ and p is prime with p ∤ a, then
+    <div class="mathblock" style="margin-bottom:0">a<sup>p−1</sup> ≡ 1 (mod p)</div>
+  </div>
+
+  <p>Test-drive it before proving it. Take p = 5, a = 2: is 2⁴ = 16 ≡ 1 (mod 5)? Yes, 16 = 3·5 + 1. ✓
+     Take p = 7, a = 3: 3⁶ = 729 = 104 · 7 + 1. ✓ It says raising ANY non-multiple of p to the power
+     p − 1 always lands on 1 — an amazing amount of order. (It's "little" only to distinguish it from
+     Fermat's Last Theorem; this one is a workhorse of cryptography.)</p>
+
+  <h3>The proof, line by line</h3>
+  <p>The idea is genuinely pretty: multiplying everything in ℤ<sub>p</sub> by a doesn't create or destroy
+     classes — it just <em>shuffles</em> them. Comparing "before shuffle" and "after shuffle" products
+     squeezes out the theorem.</p>
+
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Consider the set of equivalence classes obtained by multiplying the equivalence classes in ℤ<sub>p</sub> by a; namely, S = {[0a], [1a], [2a], …, [(p − 1)a]}.</div>
+      <div class="expl">Take the full list of classes [0], [1], …, [p − 1] and multiply each by a. Concretely with p = 5, a = 2: the list 0, 1, 2, 3, 4 becomes 0, 2, 4, 6, 8 ≡ 0, 2, 4, 1, 3 (mod 5). Interesting: the outputs are the same five classes, rearranged! The proof's first job is showing that always happens.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">We claim that these are all distinct equivalence classes. Indeed, the statement that [ma] = [na] is equivalent to ma ≡ na (mod p). However, p ∤ a implies that gcd(p, a) = 1, and so m ≡ n (mod p), showing that [m] = [n].</div>
+      <div class="expl">Could two different inputs collide into the same output? Suppose [ma] = [na]. Since p is prime and doesn't divide a, they're coprime — so Lemma 6 lets us cancel the a: m ≡ n. Meaning: the only way outputs collide is if the inputs were already the same class. No collisions — the shuffle is injective.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Since S consists of exactly p equivalence classes modulo p, it must be the case that S = ℤ<sub>p</sub>.</div>
+      <div class="expl">p distinct outputs, and ℤ<sub>p</sub> only has p classes total — so the outputs are ALL of them. Multiplication by a is a perfect shuffle of ℤ<sub>p</sub>, just as the p = 5 example showed.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Discarding the equivalence class of zero, we can take the product of the equivalence classes in each set. Since S = ℤ<sub>p</sub>, the product must yield the same result in both cases, allowing us to say [1a][2a][3a]⋯[(p − 1)a] = [1][2][3]⋯[p − 1].</div>
+      <div class="expl">Drop [0] from both sides (0a ≡ 0, so it's shuffled to itself anyway). What's left: the nonzero classes {1a, 2a, …, (p−1)a} are the same set as {1, 2, …, p−1}, just reordered. Multiply each collection together — same members, same product, order irrelevant.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Equivalently, we can write this as (p − 1)! a<sup>p−1</sup> ≡ (p − 1)! (mod p).</div>
+      <div class="expl">Tidy the left side: it has factors 1·2⋯(p−1) — that's (p − 1)! ("factorial") — and p − 1 copies of a, giving a<sup>p−1</sup>. The right side is just (p − 1)!.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Once again, we see that gcd(p, (p − 1)!) = 1 (why?) and so a<sup>p−1</sup> ≡ 1 (mod p), as required.</div>
+      <div class="expl">Final move: cancel (p − 1)! from both sides — legal by Lemma 6 IF it's coprime to p. The "(why?)": (p−1)! = 1·2⋯(p−1) is a product of numbers all smaller than p; the prime p divides none of them, so by Theorem 13 of Unit 2 it can't divide their product. Coprime ✓. Cancel, and a<sup>p−1</sup> ≡ 1 remains. ∎</div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <span class="label">The proof in one breath</span>
+    Multiplying the nonzero classes mod p by a merely shuffles them (cancellation shows no collisions).
+    So the product of all nonzero classes is unchanged by the shuffle — but the shuffled version has an
+    extra factor of a<sup>p−1</sup>. Cancel the common product, and a<sup>p−1</sup> ≡ 1 falls out.
+  </div>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Fermat's Little Theorem: <em>p prime, p ∤ a ⟹ a<sup>p−1</sup> ≡ 1 (mod p).</em> Example: 2⁴ ≡ 1 (mod 5).</li>
+      <li>Proof story (3 beats): <em>multiplying ℤ<sub>p</sub> by a is a shuffle → product of nonzero classes unchanged → cancel (p−1)! to leave a<sup>p−1</sup> ≡ 1.</em></li>
+      <li>Practical use: to compute big powers mod a prime, reduce the exponent mod (p − 1). E.g. 3¹⁰⁰ mod 7: 100 = 16·6 + 4, so 3¹⁰⁰ ≡ (3⁶)¹⁶ · 3⁴ ≡ 3⁴ ≡ 81 ≡ 4 (mod 7).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 9 ==================== -->
+<section class="chapter" id="ch9">
+  <span class="chapter-tag">Chapter 9 · Corollary 8</span>
+  <h2>The no-conditions version: a<sup>p</sup> ≡ a</h2>
+
+  <div class="keyidea">
+    <span class="label">Corollary 8</span>
+    For any integer a and prime p, &nbsp; a<sup>p</sup> ≡ a (mod p).
+  </div>
+
+  <p>Notice what changed from Fermat: the exponent is p (not p − 1), and the condition "p ∤ a"
+     is GONE — this version holds for every integer a, multiples of p included. Exercise 9 asks you to
+     prove it, flagging exactly that point. Try it: two cases.</p>
+
+  <details>
+    <summary>Reveal the proof</summary>
+    <p><strong>Case 1: p ∤ a.</strong> Fermat gives a<sup>p−1</sup> ≡ 1 (mod p). Multiply both sides by a
+       (Proposition 3 permits): a<sup>p</sup> ≡ a. ✓</p>
+    <p><strong>Case 2: p | a.</strong> Then a ≡ 0 (mod p), so a<sup>p</sup> ≡ 0<sup>p</sup> = 0 ≡ a (mod p) —
+       both sides are just 0. ✓ ∎</p>
+    <p class="arrownote">And the handout's parenthetical "(why does this fail for non-prime p?)": Fermat's
+    proof needed p prime twice — for cancelling a, and for gcd(p, (p−1)!) = 1. Concrete failure: mod 4,
+    2⁴ = 16 ≡ 0 but 2 ≢ 0... indeed 2⁴ ≢ 2 (mod 4).</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Corollary 8: <em>a<sup>p</sup> ≡ a (mod p) for ALL integers a</em> (no coprimality needed). Proof = Fermat × a, plus the trivial case p | a.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 10 ==================== -->
+<section class="chapter" id="ch10">
+  <span class="chapter-tag">Chapter 10 · Theorem 10</span>
+  <h2>Division at last: multiplicative inverses in ℤ<sub>p</sub></h2>
+
+  <p>Back in Chapter 5, ℤ₄ had a defect: [2] had no multiplicative inverse — you couldn't "divide by 2."
+     The promised fix:</p>
+
+  <div class="keyidea">
+    <span class="label">Theorem 10</span>
+    If p is prime, then every non-zero element of ℤ<sub>p</sub> has a multiplicative inverse.
+    <br><span class="arrownote">(An inverse of [a] is a class [b] with [a][b] = [1]; we write [b] = [a]⁻¹.)</span>
+  </div>
+
+  <h3>Proof #1 — the handout's, via Fermat</h3>
+  <div class="linebyline">
+    <div class="lbl-row lbl-head"><div class="book">What the book writes</div><div class="expl">What it means</div></div>
+    <div class="lbl-row">
+      <div class="book">Suppose that p is a prime and let a ∈ ℤ<sub>p</sub> be a non-zero element. Since p is prime and a ≠ 0 we have p ∤ a, so by Fermat's Little Theorem we know that a · a<sup>p−2</sup> = a<sup>p−1</sup> ≡ 1 (mod p).</div>
+      <div class="expl">Sneaky and elegant: peel one factor of a off Fermat's a<sup>p−1</sup> ≡ 1. What multiplies a to give 1? The leftover, a<sup>p−2</sup>.</div>
+    </div>
+    <div class="lbl-row">
+      <div class="book">Thus a⁻¹ = a<sup>p−2</sup> is the multiplicative inverse to a. □</div>
+      <div class="expl">An explicit formula, even: the inverse of [a] is [a<sup>p−2</sup>]. Check in ℤ₅: inverse of 2 is 2³ = 8 ≡ 3, and indeed 2 · 3 = 6 ≡ 1. ✓</div>
+    </div>
+  </div>
+
+  <h3>Proof #2 — the "much easier proof" the handout hints at</h3>
+  <p>The handout teases: <em>"This proof doesn't require Fermat's Little Theorem, and there is a much easier
+     proof! Can you think of it?"</em> You met it in Unit 1's Problem 4. Think, then reveal.</p>
+  <details>
+    <summary>Reveal the easier proof (and why it's more useful)</summary>
+    <p>a ≢ 0 (mod p) and p prime means gcd(a, p) = 1. <strong>Bézout:</strong> there are integers b, m with
+       ab + pm = 1. Read that equation mod p: the pm term vanishes (it's a multiple of p), leaving
+       ab ≡ 1 (mod p). So [b] is the inverse of [a]. ∎</p>
+    <p class="arrownote">Why it's more useful: Bézout coefficients come from the Euclidean Algorithm
+       (Unit 1's back-substitution!), which is <em>fast</em> even for huge numbers — much faster than computing
+       a<sup>p−2</sup>. The next exercise is designed to make you feel this.</p>
+  </details>
+
+  <h3>Exercise 11: find the inverse of [22] in ℤ₄₁</h3>
+  <p>Via proof #1 you'd compute 22³⁹ mod 41 — ouch. Via proof #2 it's a Unit 1 exercise: run Euclid on
+     (41, 22), back-substitute, read off the coefficient of 22. Do it by hand!</p>
+  <details>
+    <summary>Reveal the full computation</summary>
+    <div class="mathblock">
+      <div class="row left">41 = 22 · 1 + 19</div>
+      <div class="row left">22 = 19 · 1 + 3</div>
+      <div class="row left">19 = 3 · 6 + 1 &nbsp;&nbsp;<span class="arrownote">← gcd is 1, as guaranteed (41 is prime)</span></div>
+      <div class="row left">3 = 1 · 3 + 0</div>
+    </div>
+    <p>Back-substitute: 1 = 19 + 3(−6) = 19 + <span class="hl-sub">[22 + 19(−1)]</span>(−6) = 19(7) + 22(−6)
+       = <span class="hl-sub">[41 + 22(−1)]</span>(7) + 22(−6) = 41(7) + 22(−13).</p>
+    <p>Read mod 41: 22 · (−13) ≡ 1 (mod 41). So the inverse is [−13] = [28] (add 41 to land in 0…40).</p>
+    <p><strong>Check:</strong> 22 · 28 = 616 = 15 · 41 + 1 ≡ 1 (mod 41) ✓. &nbsp;
+       <span class="arrownote">(616! The course's favorite number returns.)</span> So [22]⁻¹ = [28] in ℤ₄₁.</p>
+  </details>
+
+  <div class="notebook">
+    <span class="label">&#128221; Copy into your notes</span>
+    <ul>
+      <li>Theorem 10: <em>p prime ⟹ every nonzero class in ℤ<sub>p</sub> is invertible.</em> (This makes ℤ<sub>p</sub> a "field" — a system where you can +, −, ×, ÷. Term worth knowing for later courses.)</li>
+      <li>Two formulas for [a]⁻¹: (1) a<sup>p−2</sup> mod p (from Fermat); (2) <em>the Bézout coefficient of a in ab + pm = 1 — found by the Euclidean Algorithm. Use this one in practice.</em></li>
+      <li>Worked instance: [22]⁻¹ = [28] in ℤ₄₁, because 41(7) + 22(−13) = 1 and −13 ≡ 28.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== CHAPTER 11 ==================== -->
+<section class="chapter" id="ch11">
+  <span class="chapter-tag">Chapter 11 · End-of-unit problems</span>
+  <h2>The handout's exercise set (with hidden solutions)</h2>
+
+  <h3>Problem 1: is exponentiation well-defined?</h3>
+  <p>Proposition 3 lets you replace numbers by congruent ones under + and ×. Question: if a ≡ b and
+     c ≡ d (mod n), must a<sup>c</sup> ≡ b<sup>d</sup> (mod n)? I.e., can you also reduce <em>exponents</em> mod n?</p>
+  <details>
+    <summary>Reveal answer</summary>
+    <p><strong>No!</strong> Counterexample: mod 4, take a = b = 2 and c = 1, d = 5 (note 1 ≡ 5 (mod 4)).
+       Then a<sup>c</sup> = 2¹ = 2 but b<sup>d</sup> = 2⁵ = 32 ≡ 0 (mod 4), and 2 ≢ 0. Exponents live by
+       different rules (for prime modulus, Fermat says reduce exponents mod p − 1, not mod p).
+       Burn this into your notes: <em>never reduce an exponent mod n.</em></p>
+  </details>
+
+  <h3>Problem 2: last digits of four monsters</h3>
+  <p>(a) 7¹⁰⁰ &nbsp; (b) 3¹¹¹¹ &nbsp; (c) 4²²³ &nbsp; (d) 8⁴⁰⁰. Use the cycle method (Chapter 6), then check with the playground.</p>
+  <details>
+    <summary>Reveal answers</summary>
+    <p><strong>(a)</strong> Powers of 7 mod 10 cycle 7, 9, 3, 1 (length 4). 100 is a multiple of 4 → last in cycle → <strong>1</strong>.</p>
+    <p><strong>(b)</strong> Powers of 3 cycle 3, 9, 7, 1 (length 4). 1111 = 4·277 + 3 → third entry → <strong>7</strong>.</p>
+    <p><strong>(c)</strong> Powers of 4 cycle 4, 6 (length 2). 223 odd → <strong>4</strong>.</p>
+    <p><strong>(d)</strong> Powers of 8 cycle 8, 4, 2, 6 (length 4). 400 = 4·100 → last in cycle → <strong>6</strong>.</p>
+  </details>
+
+  <h3>Problem 3: digit roots</h3>
+  <p>The "root" r(n) repeatedly sums digits until one digit remains (15993 → 27 → 9). Show r(n) = 1 + [(n − 1) mod 9].</p>
+  <details>
+    <summary>Reveal solution sketch</summary>
+    <p>Key fact: 10 ≡ 1 (mod 9), so 10ᵏ ≡ 1ᵏ = 1 (mod 9) (Proposition 3, powers). Hence a number
+       d<sub>k</sub>10ᵏ + ⋯ + d₁10 + d₀ ≡ d<sub>k</sub> + ⋯ + d₁ + d₀ (mod 9): <em>summing digits preserves the value mod 9</em>.
+       Iterating digit-sums therefore never changes n mod 9, and the process ends at a single digit 1–9.
+       The formula 1 + [(n − 1) mod 9] is just the unique number in {1, …, 9} congruent to n mod 9
+       (the shift-by-one dance makes multiples of 9 give 9 instead of 0). ∎</p>
+  </details>
+
+  <h3>Problem 4: show 9 | (10ⁿ − 1) for all n ∈ ℤ⁺</h3>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>10 ≡ 1 (mod 9) ⟹ 10ⁿ ≡ 1ⁿ = 1 (mod 9) ⟹ 9 | (10ⁿ − 1). ∎ (That's why 9, 99, 999, … are all multiples of 9 — obviously — but now proved for all n at once.)</p>
+  </details>
+
+  <h3>Problem 5: squares mod 4</h3>
+  <p>Show that for any n, n² ≡ 0 or 1 (mod 4).</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Case-split by parity (Unit 1's technique, now in mod clothing): n ≡ 0, 1, 2, or 3 (mod 4).
+       Squares: 0² ≡ 0, 1² ≡ 1, 2² = 4 ≡ 0, 3² = 9 ≡ 1. Only 0 and 1 appear. ∎
+       <span class="arrownote">(Handy corollary: a number ≡ 3 (mod 4) is never a perfect square.)</span></p>
+  </details>
+
+  <h3>Problem 6: does 7 divide 3²⁰⁰¹ + 4²⁰⁰¹?</h3>
+  <details>
+    <summary>Reveal solution</summary>
+    <p>Spot the trick: 4 ≡ −3 (mod 7). So 4²⁰⁰¹ ≡ (−3)²⁰⁰¹ = −3²⁰⁰¹ (odd exponent keeps the minus).
+       Then 3²⁰⁰¹ + 4²⁰⁰¹ ≡ 3²⁰⁰¹ − 3²⁰⁰¹ = 0 (mod 7). <strong>Yes, 7 divides it.</strong> ∎</p>
+  </details>
+
+  <h3>Problem 7: square roots mod a prime</h3>
+  <p>(a) For p prime: if a² ≡ b² (mod p), show a ≡ ±b (mod p). (b) Show this fails for composite moduli.</p>
+  <details>
+    <summary>Reveal solution</summary>
+    <p><strong>(a)</strong> a² ≡ b² means p | (a² − b²) = (a − b)(a + b). By Unit 2's Theorem 13 (p prime!),
+       p | (a − b) or p | (a + b) — that is, a ≡ b or a ≡ −b (mod p). ∎</p>
+    <p><strong>(b)</strong> Mod 8: 1² ≡ 1 and 3² = 9 ≡ 1, so 1² ≡ 3² (mod 8), yet 3 ≢ 1 and 3 ≢ −1 ≡ 7 (mod 8).
+       The prime-splitting property was essential.</p>
+  </details>
+</section>
+
+<!-- ==================== CHAPTER 12 ==================== -->
+<section class="chapter" id="ch12">
+  <span class="chapter-tag">Chapter 12 · Practice machine</span>
+  <h2>Playground: three mod-arithmetic tools</h2>
+
+  <div class="calc">
+    <h3>Tool 1 · ℤ<sub>n</sub> table generator</h3>
+    <p style="font-size:.9rem; margin-top:0">See the + and × tables for any modulus. Try a prime (5, 7) vs. a composite (4, 6): watch inverses appear and disappear.</p>
+    <label for="znN">n =</label><input id="znN" type="number" min="2" max="20" value="4">
+    <button onclick="runZn()">Build tables</button>
+    <div class="calc-out" id="znOut"></div>
+  </div>
+
+  <div class="calc">
+    <h3>Tool 2 · Big powers mod n (last-digit machine)</h3>
+    <p style="font-size:.9rem; margin-top:0">Computes a<sup>k</sup> mod n by finding the cycle of powers — the same method as Chapter 6. Use n = 10 for last digits.</p>
+    <label for="pwA">a =</label><input id="pwA" type="number" min="0" value="4">
+    <label for="pwK">k =</label><input id="pwK" type="number" min="1" value="441">
+    <label for="pwN">mod n =</label><input id="pwN" type="number" min="2" value="10">
+    <button onclick="runPow()">Compute</button>
+    <div class="calc-out" id="pwOut"></div>
+  </div>
+
+  <div class="calc">
+    <h3>Tool 3 · Inverse finder (Bézout in disguise)</h3>
+    <p style="font-size:.9rem; margin-top:0">Finds [a]⁻¹ in ℤ<sub>n</sub> via the Euclidean Algorithm — or explains why it doesn't exist.</p>
+    <label for="invA">a =</label><input id="invA" type="number" min="1" value="22">
+    <label for="invN">mod n =</label><input id="invN" type="number" min="2" value="41">
+    <button onclick="runInv()">Find inverse</button>
+    <div class="calc-out" id="invOut"></div>
+  </div>
+</section>
+
+<div class="pager">
+  <a href="unit2.html">← Unit 2: Diophantine Equations &amp; Primes</a>
+  <a href="index.html">Home →</a>
+</div>
+
+</main>
+
+<footer>Unit 3 of 3 · Number Theory From Zero</footer>
+
+<script>
+function runZn() {
+  const n = parseInt(document.getElementById('znN').value, 10);
+  const out = document.getElementById('znOut');
+  out.classList.add('show');
+  if (!Number.isFinite(n) || n < 2 || n > 20) { out.innerHTML = 'Please pick n between 2 and 20.'; return; }
+
+  function table(op, symbol) {
+    let h = '<table><tr><th>' + symbol + '</th>';
+    for (let j = 0; j < n; j++) h += '<th>[' + j + ']</th>';
+    h += '</tr>';
+    for (let i = 0; i < n; i++) {
+      h += '<tr><th>[' + i + ']</th>';
+      for (let j = 0; j < n; j++) h += '<td>' + op(i, j) % n + '</td>';
+      h += '</tr>';
+    }
+    return h + '</table>';
+  }
+
+  let html = '<span class="head">Addition table for ℤ' + n + ':</span>\n' + table((i, j) => i + j, '+');
+  html += '\n<span class="head">Multiplication table for ℤ' + n + ':</span>\n' + table((i, j) => i * j, '×');
+
+  const inv = [], noInv = [];
+  for (let a2 = 1; a2 < n; a2++) {
+    let found = -1;
+    for (let b2 = 1; b2 < n; b2++) if ((a2 * b2) % n === 1) { found = b2; break; }
+    if (found >= 0) inv.push('[' + a2 + ']⁻¹ = [' + found + ']'); else noInv.push('[' + a2 + ']');
+  }
+  html += '\n<span class="head">Which elements have multiplicative inverses?</span>\n';
+  html += '<span class="good">  Invertible: ' + (inv.length ? inv.join(',  ') : 'none') + '</span>\n';
+  if (noInv.length) {
+    html += '<span class="bad">  No inverse: ' + noInv.join(', ') + '</span>\n';
+    html += '  (exactly the classes NOT coprime to ' + n + ' — compare Lemma 6 and Theorem 10)';
+  } else {
+    html += '<span class="good">  Every nonzero class is invertible — because ' + n + ' is prime (Theorem 10)!</span>';
+  }
+  out.innerHTML = html;
+}
+
+function runPow() {
+  const a = parseInt(document.getElementById('pwA').value, 10);
+  const k = parseInt(document.getElementById('pwK').value, 10);
+  const n = parseInt(document.getElementById('pwN').value, 10);
+  const out = document.getElementById('pwOut');
+  out.classList.add('show');
+  if (![a, k, n].every(Number.isFinite) || k < 1 || n < 2 || a < 0) { out.innerHTML = 'Please enter a ≥ 0, k ≥ 1, n ≥ 2.'; return; }
+
+  const a0 = ((a % n) + n) % n;
+  let html = '<span class="head">Step 1 — reduce the base:</span>\n  ' + a + ' ≡ ' + a0 + ' (mod ' + n + ')\n';
+
+  // Find cycle of powers a0^1, a0^2, ... (mod n)
+  const seen = new Map();
+  const seq = [];
+  let cur = a0 % n, idx = 1, cycleStart = -1, cycleLen = -1;
+  while (true) {
+    if (seen.has(cur)) { cycleStart = seen.get(cur); cycleLen = idx - seen.get(cur); break; }
+    seen.set(cur, idx);
+    seq.push(cur);
+    cur = (cur * a0) % n;
+    idx++;
+    if (idx > n + 2) break;
+  }
+
+  html += '\n<span class="head">Step 2 — list the powers of ' + a0 + ' mod ' + n + ' until they repeat:</span>\n';
+  const shown = seq.slice(0, Math.min(seq.length, 24));
+  html += '  ' + a0 + '^1, ' + a0 + '^2, ' + a0 + '^3, … ≡ ' + shown.join(', ') + (seq.length > 24 ? ', …' : ', …repeats…') + '\n';
+  html += '  (from exponent ' + cycleStart + ' onward, the pattern repeats with period ' + cycleLen + ')\n';
+
+  // compute result: if k < cycleStart, direct; else reduce (k - cycleStart) mod cycleLen
+  let result;
+  if (k <= seq.length) {
+    result = seq[k - 1];
+    html += '\n<span class="head">Step 3 — read off the answer directly:</span>\n';
+  } else {
+    const rIdx = cycleStart + ((k - cycleStart) % cycleLen);
+    result = seq[rIdx - 1];
+    html += '\n<span class="head">Step 3 — reduce the exponent using the cycle:</span>\n';
+    html += '  exponent ' + k + ' lands at position ' + rIdx + ' of the pattern (since ' + k + ' ≡ ' + rIdx + ' once the cycle of length ' + cycleLen + ' kicks in)\n';
+  }
+  html += '<span class="good">  ' + a + '^' + k + ' ≡ ' + result + ' (mod ' + n + ')</span>';
+  if (n === 10) html += '\n  → the last digit of ' + a + '^' + k + ' is ' + result + '.';
+  out.innerHTML = html;
+}
+
+function runInv() {
+  const A = parseInt(document.getElementById('invA').value, 10);
+  const N = parseInt(document.getElementById('invN').value, 10);
+  const out = document.getElementById('invOut');
+  out.classList.add('show');
+  if (![A, N].every(Number.isFinite) || A < 1 || N < 2) { out.innerHTML = 'Please enter a ≥ 1 and n ≥ 2.'; return; }
+
+  const a = ((A % N) + N) % N;
+  let html = '';
+  if (a !== A) html += 'First reduce: ' + A + ' ≡ ' + a + ' (mod ' + N + ')\n\n';
+  if (a === 0) {
+    out.innerHTML = html + '<span class="bad">[0] never has a multiplicative inverse (0 · anything ≡ 0 ≠ 1).</span>';
+    return;
+  }
+
+  // Euclid on (N, a)
+  const lines = [];
+  let x = N, y = a;
+  while (y !== 0) {
+    const q = Math.floor(x / y), r = x - q * y;
+    lines.push({ big: x, small: y, q: q, r: r });
+    x = y; y = r;
+  }
+  const g = x;
+  html += '<span class="head">Step 1 — Euclidean Algorithm on (' + N + ', ' + a + '):</span>\n';
+  lines.forEach(function (L) {
+    html += '  ' + L.big + ' = ' + L.small + ' · ' + L.q + ' + ' + L.r + (L.r === 0 ? '   ← stop' : '') + '\n';
+  });
+  html += '  gcd(' + N + ', ' + a + ') = ' + g + '\n';
+
+  if (g !== 1) {
+    html += '\n<span class="bad">gcd ≠ 1, so [' + a + '] has NO inverse in ℤ' + N + '.</span>\n';
+    html += '(Inverses exist exactly when gcd(a, n) = 1 — Bézout needs to reach 1.)';
+    out.innerHTML = html;
+    return;
+  }
+
+  // Back-substitute for coefficients: 1 = coefBig*N' + coefSmall*a'  along lines
+  let inv;
+  if (lines.length === 1) {
+    inv = 1; // a divides N exactly and g=1 means a=1
+    html += '\n<span class="head">Step 2 — trivial case:</span>\n  a ≡ 1, and [1]⁻¹ = [1].\n';
+  } else {
+    let i = lines.length - 2;
+    let coefBig = 1, coefSmall = -lines[i].q;
+    html += '\n<span class="head">Step 2 — back-substitute to write 1 as a combination:</span>\n';
+    html += '  1 = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')\n';
+    while (i > 0) {
+      i--;
+      const q = lines[i].q;
+      const nb = coefSmall, ns = coefBig - coefSmall * q;
+      coefBig = nb; coefSmall = ns;
+      html += '  1 = ' + lines[i].big + ' · (' + coefBig + ') + ' + lines[i].small + ' · (' + coefSmall + ')\n';
+    }
+    // 1 = coefBig*N + coefSmall*a
+    html += '\n<span class="head">Step 3 — read the equation mod ' + N + ':</span>\n';
+    html += '  the ' + N + '-term vanishes, leaving ' + a + ' · (' + coefSmall + ') ≡ 1 (mod ' + N + ')\n';
+    inv = ((coefSmall % N) + N) % N;
+    if (coefSmall < 0 || coefSmall >= N) {
+      html += '  normalize the coefficient into 0…' + (N - 1) + ':  ' + coefSmall + ' ≡ ' + inv + ' (mod ' + N + ')\n';
+    }
+  }
+  const check = (a * inv) % N;
+  html += '\n<span class="good">[' + a + ']⁻¹ = [' + inv + '] in ℤ' + N + '</span>\n';
+  html += 'Check: ' + a + ' · ' + inv + ' = ' + (a * inv) + ' ≡ ' + check + ' (mod ' + N + ')' + (check === 1 ? ' ✓' : ' ✗');
+  out.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
