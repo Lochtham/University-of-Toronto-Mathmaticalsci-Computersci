@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euclidean Algorithm - Beginner Lesson</title>
+  <style>
+    :root {
+      --bg: #f7f3ec;
+      --card: #ffffff;
+      --ink: #1f2933;
+      --muted: #5f6b7a;
+      --blue: #2f5bea;
+      --blue-soft: #e9efff;
+      --green: #18794e;
+      --green-soft: #e9f8ef;
+      --gold: #8a5a00;
+      --gold-soft: #fff5d6;
+      --gray: #e9ecef;
+      --border: #d5d8dd;
+      --shadow: 0 18px 45px rgba(31, 41, 51, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fbf8f1 0%, #eef4ff 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    header {
+      padding: 56px 20px 36px;
+      text-align: center;
+    }
+
+    header p {
+      max-width: 760px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      letter-spacing: -0.03em;
+    }
+
+    h3 {
+      margin: 28px 0 10px;
+      font-size: 1.25rem;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto 72px;
+    }
+
+    .hero-card,
+    .lesson,
+    .quick-check,
+    .summary {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(213, 216, 221, 0.8);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      padding: 28px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+
+    .hero-card ul {
+      padding-left: 22px;
+      margin: 14px 0 0;
+    }
+
+    .mini-board {
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 20px;
+      padding: 22px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      overflow: auto;
+    }
+
+    .mini-board strong {
+      color: #93c5fd;
+    }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .lesson,
+    .quick-check,
+    .summary {
+      padding: clamp(20px, 4vw, 36px);
+      margin-bottom: 28px;
+    }
+
+    .plain-words,
+    .remember,
+    .warning,
+    .proof-box,
+    .example-box,
+    .practice-box {
+      border-radius: 18px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .plain-words {
+      background: var(--blue-soft);
+      border: 1px solid #b8c8ff;
+    }
+
+    .remember {
+      background: var(--green-soft);
+      border: 1px solid #a9e5c3;
+    }
+
+    .warning {
+      background: var(--gold-soft);
+      border: 1px solid #f0cf75;
+    }
+
+    .proof-box {
+      background: #f5f7fa;
+      border: 1px solid var(--border);
+    }
+
+    .example-box {
+      background: #f1efff;
+      border: 2px solid #4733c7;
+    }
+
+    .practice-box {
+      background: #fff;
+      border: 2px solid #d1d5db;
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: #27364a;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .math-line {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.8fr) 1.2fr;
+      gap: 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e5e7eb;
+      align-items: start;
+    }
+
+    .math-line:last-child {
+      border-bottom: 0;
+    }
+
+    .equation {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.16rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .explain {
+      color: #374151;
+    }
+
+    code,
+    .mono {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      background: #eef2f7;
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 18px 0;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 16px 16px 16px 60px;
+      margin-bottom: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: var(--blue);
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+    }
+
+    button.secondary {
+      background: #374151;
+    }
+
+    .hidden-step {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+
+    .hidden-step.is-visible {
+      display: block;
+    }
+
+    .quiz-answer {
+      display: none;
+      margin-top: 12px;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .quiz-answer.is-visible {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px 50px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .hero-card,
+      .two-col,
+      .math-line {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding-top: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The Euclidean Algorithm, Slowly</h1>
+    <p>
+      A beginner-first lesson for finding greatest common divisors, understanding why the method works,
+      and using it to build equations like <strong>616x + 427y = 7</strong>.
+    </p>
+  </header>
+
+  <main>
+    <section class="hero-card" aria-labelledby="what-you-will-learn">
+      <div>
+        <h2 id="what-you-will-learn">What you will learn</h2>
+        <p>No proof background is assumed. Every idea is translated into plain words before we use it.</p>
+        <ul>
+          <li>What <strong>divides</strong>, <strong>remainder</strong>, and <strong>gcd</strong> mean.</li>
+          <li>How the Euclidean Algorithm finds <code>gcd(616, 427)</code>.</li>
+          <li>Why a proof is just a careful explanation, not magic.</li>
+          <li>How Bezout's Identity leads to <code>616x + 427y = 7</code>.</li>
+        </ul>
+      </div>
+      <div class="mini-board" aria-label="Short preview">
+        <div><strong>Big goal:</strong></div>
+        <div>gcd(616, 427)</div>
+        <br>
+        <div>616 = 427 * 1 + 189</div>
+        <div>427 = 189 * 2 + 49</div>
+        <div>189 = 49 * 3 + 42</div>
+        <div>49 = 42 * 1 + 7</div>
+        <div>42 = 7 * 6 + 0</div>
+        <br>
+        <div><strong>Answer:</strong> 7</div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Lesson sections">
+      <a href="#vocabulary">1. Vocabulary</a>
+      <a href="#division">2. Division Algorithm</a>
+      <a href="#euclid">3. Euclidean Algorithm</a>
+      <a href="#proof">4. Proof, gently</a>
+      <a href="#bezout">5. Bezout's Identity</a>
+      <a href="#back-substitution">6. Back-substitution</a>
+    </nav>
+
+    <section class="lesson" id="vocabulary">
+      <h2>1. The words you need first</h2>
+      <p>
+        Math proofs often feel hard because they use short words with very specific meanings.
+        Here are the important words before we do any proof.
+      </p>
+
+      <div class="math-line">
+        <div class="equation">a divides b</div>
+        <div class="explain">
+          This means <strong>b can be made by multiplying a by an integer</strong>.
+          Example: 7 divides 42 because 42 = 7 * 6.
+        </div>
+      </div>
+      <div class="math-line">
+        <div class="equation">a does not divide b</div>
+        <div class="explain">
+          This means there is a leftover amount. Example: 7 does not divide 45 because
+          45 = 7 * 6 + 3, and the leftover is 3.
+        </div>
+      </div>
+      <div class="math-line">
+        <div class="equation">gcd(a, b)</div>
+        <div class="explain">
+          This means <strong>greatest common divisor</strong>: the biggest positive number that divides
+          both a and b. For example, gcd(42, 49) = 7.
+        </div>
+      </div>
+      <div class="math-line">
+        <div class="equation">integer</div>
+        <div class="explain">
+          An integer is a whole number: ..., -3, -2, -1, 0, 1, 2, 3, ...
+          Fractions like 1/2 are not integers.
+        </div>
+      </div>
+
+      <div class="plain-words">
+        <span class="label">Plain English</span>
+        <p>
+          A divisor is a number that fits evenly into another number. The gcd is the biggest number
+          that fits evenly into both numbers.
+        </p>
+      </div>
+    </section>
+
+    <section class="lesson" id="division">
+      <h2>2. The Division Algorithm</h2>
+      <p>
+        The name sounds fancy, but it is the same idea as long division: divide, multiply, subtract,
+        and keep the remainder.
+      </p>
+
+      <div class="proof-box">
+        <span class="label">Template</span>
+        <p class="equation">a = bq + r</p>
+        <p>Read it as: <strong>a equals b times q plus remainder r</strong>.</p>
+        <ul>
+          <li><strong>a</strong> is the number being divided.</li>
+          <li><strong>b</strong> is the number you divide by.</li>
+          <li><strong>q</strong> is the quotient, or how many full times b fits.</li>
+          <li><strong>r</strong> is the remainder, or what is left over.</li>
+        </ul>
+      </div>
+
+      <div class="example-box">
+        <span class="label">Example</span>
+        <p class="equation">616 = 427 * 1 + 189</p>
+        <div class="math-line">
+          <div class="equation">427 * 1 = 427</div>
+          <div class="explain">427 fits into 616 one full time.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">616 - 427 = 189</div>
+          <div class="explain">After taking away one 427, the leftover is 189.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">616 = 427 * 1 + 189</div>
+          <div class="explain">So we write the division result in the form a = bq + r.</div>
+        </div>
+      </div>
+
+      <div class="remember">
+        <span class="label">Important rule</span>
+        <p>The remainder must be smaller than the number you divided by. Here, 189 is smaller than 427.</p>
+      </div>
+    </section>
+
+    <section class="lesson" id="euclid">
+      <h2>3. The Euclidean Algorithm</h2>
+      <p>
+        The Euclidean Algorithm finds a gcd by repeating one move:
+        <strong>replace the bigger pair with a smaller pair using the remainder</strong>.
+      </p>
+
+      <ol class="steps">
+        <li>Start with two numbers: 616 and 427.</li>
+        <li>Divide the bigger number by the smaller number.</li>
+        <li>Keep the remainder.</li>
+        <li>Now repeat with the old smaller number and the new remainder.</li>
+        <li>When the remainder becomes 0, the previous remainder is the gcd.</li>
+      </ol>
+
+      <div class="example-box">
+        <span class="label">Line-by-line: gcd(616, 427)</span>
+        <div class="math-line">
+          <div class="equation">616 = 427 * 1 + 189</div>
+          <div class="explain">Replace gcd(616, 427) with gcd(427, 189).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">427 = 189 * 2 + 49</div>
+          <div class="explain">Replace gcd(427, 189) with gcd(189, 49).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">189 = 49 * 3 + 42</div>
+          <div class="explain">Replace gcd(189, 49) with gcd(49, 42).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">49 = 42 * 1 + 7</div>
+          <div class="explain">Replace gcd(49, 42) with gcd(42, 7).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">42 = 7 * 6 + 0</div>
+          <div class="explain">The remainder is 0, so stop. The previous remainder was 7.</div>
+        </div>
+        <p><strong>Therefore, gcd(616, 427) = 7.</strong></p>
+      </div>
+
+      <div class="button-row">
+        <button type="button" data-reveal="euclid-reveal">Show why the answer is the previous remainder</button>
+      </div>
+      <div class="hidden-step" id="euclid-reveal">
+        If 42 = 7 * 6 + 0, then 7 divides 42 perfectly. The last nonzero remainder is the number that
+        still divides both numbers after all the reductions. That is why the algorithm returns 7.
+      </div>
+    </section>
+
+    <section class="lesson" id="proof">
+      <h2>4. What the proof is saying, gently</h2>
+      <p>
+        A proof is a careful explanation that a method always works, not just for one example.
+        The theorem in your notes has two jobs.
+      </p>
+
+      <div class="two-col">
+        <div class="proof-box">
+          <span class="label">Job 1: It must stop</span>
+          <p>
+            The remainders keep getting smaller:
+            <span class="mono">189, 49, 42, 7, 0</span>.
+          </p>
+          <p>
+            Positive whole numbers cannot decrease forever. Eventually you must hit 0.
+          </p>
+        </div>
+        <div class="proof-box">
+          <span class="label">Job 2: It keeps the same gcd</span>
+          <p>
+            Every step changes the pair, but it does not change the gcd.
+            For example, gcd(616, 427) = gcd(427, 189).
+          </p>
+          <p>
+            Why? Because 189 is just the leftover from subtracting one 427 from 616.
+          </p>
+        </div>
+      </div>
+
+      <div class="plain-words">
+        <span class="label">Proof in plain words</span>
+        <p>
+          The algorithm is safe because each step makes the numbers smaller while preserving the
+          same common divisors. Smaller numbers are easier to handle, and when the remainder hits 0,
+          the last nonzero remainder is the greatest common divisor.
+        </p>
+      </div>
+    </section>
+
+    <section class="lesson" id="bezout">
+      <h2>5. Bezout's Identity</h2>
+      <p>
+        Bezout's Identity says that the gcd can be built from the original two numbers using
+        multiplication and addition.
+      </p>
+
+      <div class="proof-box">
+        <span class="label">The theorem</span>
+        <p class="equation">If a and b are integers, then there are integers m and n such that:</p>
+        <p class="equation">am + bn = gcd(a, b)</p>
+      </div>
+
+      <div class="plain-words">
+        <span class="label">Plain English</span>
+        <p>
+          If you know the gcd of two numbers, you can write that gcd as a combination of the two
+          original numbers. For 616 and 427, since the gcd is 7, we can find integers x and y so that:
+        </p>
+        <p class="equation">616x + 427y = 7</p>
+      </div>
+
+      <div class="warning">
+        <span class="label">Tiny notation warning</span>
+        <p>
+          Your notes use <strong>m</strong> and <strong>n</strong>. The example uses <strong>x</strong> and
+          <strong>y</strong>. They mean the same kind of thing here: unknown integers we want to find.
+        </p>
+      </div>
+    </section>
+
+    <section class="lesson" id="back-substitution">
+      <h2>6. Back-substitution: finding x and y</h2>
+      <p>
+        Back-substitution means: start with the line that contains the gcd, then walk backward through
+        the Euclidean Algorithm until only the original numbers are left.
+      </p>
+
+      <div class="example-box">
+        <span class="label">The Euclidean lines</span>
+        <p class="equation">(1) 616 = 427 * 1 + 189</p>
+        <p class="equation">(2) 427 = 189 * 2 + 49</p>
+        <p class="equation">(3) 189 = 49 * 3 + 42</p>
+        <p class="equation">(4) 49 = 42 * 1 + 7</p>
+      </div>
+
+      <div class="proof-box">
+        <span class="label">First, solve each line for the remainder</span>
+        <div class="math-line">
+          <div class="equation">189 = 616 - 427 * 1</div>
+          <div class="explain">From line (1).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">49 = 427 - 189 * 2</div>
+          <div class="explain">From line (2).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">42 = 189 - 49 * 3</div>
+          <div class="explain">From line (3).</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 49 - 42 * 1</div>
+          <div class="explain">From line (4). This is where the gcd appears.</div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="label">Now go backward, line by line</span>
+        <div class="math-line">
+          <div class="equation">7 = 49 - 42 * 1</div>
+          <div class="explain">Start with the line containing 7.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 49 - (189 - 49 * 3)</div>
+          <div class="explain">Replace 42 using line (3): 42 = 189 - 49 * 3.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 49 * 4 - 189</div>
+          <div class="explain">Collect the 49 terms: 49 + 49 * 3 = 49 * 4.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = (427 - 189 * 2) * 4 - 189</div>
+          <div class="explain">Replace 49 using line (2): 49 = 427 - 189 * 2.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 427 * 4 - 189 * 9</div>
+          <div class="explain">Distribute the 4, then combine the 189 terms.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 427 * 4 - (616 - 427) * 9</div>
+          <div class="explain">Replace 189 using line (1): 189 = 616 - 427.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 427 * 13 - 616 * 9</div>
+          <div class="explain">Distribute the -9 and combine the 427 terms.</div>
+        </div>
+        <div class="math-line">
+          <div class="equation">7 = 616 * (-9) + 427 * 13</div>
+          <div class="explain">Rewrite it in the requested form: 616x + 427y = 7.</div>
+        </div>
+      </div>
+
+      <div class="remember">
+        <span class="label">Answer</span>
+        <p>One integer solution is <strong>x = -9</strong> and <strong>y = 13</strong>.</p>
+        <p>Check: 616(-9) + 427(13) = -5544 + 5551 = 7.</p>
+      </div>
+    </section>
+
+    <section class="quick-check" aria-labelledby="practice">
+      <h2 id="practice">Practice: try one with guidance</h2>
+      <div class="practice-box">
+        <span class="label">Question</span>
+        <p>Use the Euclidean Algorithm to find <strong>gcd(1053, 481)</strong>.</p>
+        <div class="button-row">
+          <button type="button" data-reveal="practice-step-1">Show step 1</button>
+          <button type="button" data-reveal="practice-step-2">Show step 2</button>
+          <button type="button" data-reveal="practice-step-3">Show answer</button>
+        </div>
+        <div class="hidden-step" id="practice-step-1">
+          1053 = 481 * 2 + 91, so gcd(1053, 481) = gcd(481, 91).
+        </div>
+        <div class="hidden-step" id="practice-step-2">
+          481 = 91 * 5 + 26, then 91 = 26 * 3 + 13.
+        </div>
+        <div class="hidden-step" id="practice-step-3">
+          26 = 13 * 2 + 0, so gcd(1053, 481) = 13.
+        </div>
+      </div>
+    </section>
+
+    <section class="summary">
+      <h2>Big picture summary</h2>
+      <ol class="steps">
+        <li>The gcd is the biggest positive number that divides both numbers.</li>
+        <li>The Division Algorithm writes division as <span class="mono">a = bq + r</span>.</li>
+        <li>The Euclidean Algorithm repeats remainders until the remainder is 0.</li>
+        <li>The last nonzero remainder is the gcd.</li>
+        <li>Bezout's Identity says the gcd can be written as <span class="mono">am + bn</span>.</li>
+        <li>Back-substitution finds the actual integers m and n.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    Built as a slow, beginner-friendly companion to the Euclidean Algorithm notes.
+  </footer>
+
+  <script>
+    const revealButtons = document.querySelectorAll("[data-reveal]");
+
+    revealButtons.forEach((button) => {
+      const originalText = button.textContent;
+
+      button.addEventListener("click", () => {
+        const target = document.getElementById(button.dataset.reveal);
+        if (!target) return;
+
+        target.classList.toggle("is-visible");
+        button.textContent = target.classList.contains("is-visible")
+          ? "Hide this step"
+          : originalText;
+      });
+    });
+  </script>
+</body>
+</html>
